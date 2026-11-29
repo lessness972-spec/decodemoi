@@ -552,6 +552,9 @@ function notifPermissionLabel(){
 function mergeServerState(server){
  if(!server||typeof server!=="object"||!state.created)return false;
  let changed=false,presenceChanged=false,turnMsg=null;
+ const openSchedule=scheduleFor(state.levelsMode);
+ const openPos=currentOpenLevel!==null?{series:1,idx:currentOpenLevel}:currentOpenExtra?{series:currentOpenExtra.type==="bonus"?2:3,idx:currentOpenExtra.index}:null;
+ const openWasDone=openPos?positionDone(openPos):true;
  const dirty=new Set();
  if(Array.isArray(server.completed))server.completed.forEach((v,i)=>{if(v&&!state.completed[i]){state.completed[i]=true;changed=true;dirty.add(i);
   if(state.activeRole==="parent"&&LEVELS[i+1]&&LEVELS[i+1].mode==="remote"&&!state.parentAnswers[i+1])turnMsg=isGroup()?"Tout le groupe a terminé ce défi. À toi maintenant.":`${state.teen||"Le jeune"} a joué. À toi maintenant.`
@@ -597,6 +600,7 @@ function mergeServerState(server){
   if(!mainGame.classList.contains("hidden"))renderMain();
   if(currentOpenLevel!==null&&dirty.has(currentOpenLevel))openLevel(currentOpenLevel);
   if(currentOpenExtra&&dirty.has(currentOpenExtra.index))reopenExtra(currentOpenExtra);
+  if(openPos&&!openWasDone&&positionDone(openPos)&&!(openPos.series===1&&openPos.idx===LEVELS.length-1)&&openSchedule.length){feedback(openPos.series===1?"Défi validé ! Place au suivant…":"Validé ! Place au suivant…");goToNextAfter(1800)}
   if(turnMsg)fireLocalNotification(turnMsg)
  }else if(presenceChanged&&state.room){
   state=sanitizeGame(state);store.games[state.room]=state;store.activeRoom=state.room;localStorage.setItem(STORE_KEY,JSON.stringify(store));
@@ -1134,6 +1138,22 @@ function finalRevealMessage(){
  if(isGroup())return "« Dieu est amour » (1 Jean 4:8). Regardez les personnes autour de vous : chacune est un cadeau de Jéhovah. Prenez soin les uns des autres.";
  return "« Dieu est amour » (1 Jean 4:8). Regardez la personne à côté de vous : c’est un cadeau de Jéhovah. Prenez soin l’un de l’autre."
 }
+function openNextChallenge(){
+ const schedule=scheduleFor(state.levelsMode);
+ if(schedule.every(positionDone)){closeModal();renderMain();return}
+ positionOpenAction(schedule[currentScheduleIndex(schedule)])()
+}
+let nextTimer=null;
+function goToNextAfter(ms=1500){
+ const fromLevel=currentOpenLevel,fromExtra=currentOpenExtra?{...currentOpenExtra}:null;
+ if(fromLevel===null&&!fromExtra)return;
+ clearTimeout(nextTimer);
+ nextTimer=setTimeout(()=>{
+  const same=fromLevel!==null?currentOpenLevel===fromLevel:(currentOpenExtra&&currentOpenExtra.type===fromExtra.type&&currentOpenExtra.index===fromExtra.index);
+  if(!same||modal.classList.contains("hidden")||document.getElementById("lockOverlay"))return;
+  openNextChallenge()
+ },ms)
+}
 function completeLevel(i){
  if(state.completed[i]){feedback("Ce défi est déjà validé.","success");return}
  const before=state.completed.filter(Boolean).length;
@@ -1142,12 +1162,13 @@ function completeLevel(i){
  const tile=document.querySelectorAll("#finalCodeTiles .code-tile")[i];
  if(tile){tile.classList.add("new");setTimeout(()=>tile.classList.remove("new"),700)}
  const after=before+1,idx=REWARDS.findIndex((r,i2)=>r.need>before&&r.need<=after&&!state.rewards[i2]);
+ if(idx<0&&i<LEVELS.length-1)goToNextAfter();
  if(idx>=0){
   const r=REWARDS[idx];
   setTimeout(()=>{
    openModal("Récompense débloquée !","🏆",`<p>Vous venez de débloquer <strong>${esc(r.title)}</strong> !</p><p class="muted">Voulez-vous en profiter maintenant ?</p><div class="action-row" style="margin-top:14px"><button class="primary" id="claimRewardNow">Choisir maintenant</button><button class="ghost" id="laterReward">Plus tard</button></div>`);
    document.getElementById("claimRewardNow").onclick=()=>openReward(idx);
-   document.getElementById("laterReward").onclick=closeModal
+   document.getElementById("laterReward").onclick=openNextChallenge
   },500)
  }
 }
@@ -1229,7 +1250,7 @@ function openBonusChallenge(i){
   const val=document.getElementById("bonusAnswer").value;
   if(!matchesAnswer(m,val)){feedback("Ce n’est pas la bonne réponse, réessayez.","error");return}
   state.bonusCompleted[i]=true;save();feedback("Défi bonus validé !","success");renderMain();
-  setTimeout(()=>openBonusChallenge(i),700)
+  setTimeout(()=>{openBonusChallenge(i);goToNextAfter(1200)},700)
  }
 }
 function openSprintChallenge(i){
@@ -1257,7 +1278,7 @@ function openSprintChallenge(i){
   state.sprintAnswers=state.sprintAnswers||{};state.sprintAnswers[i]=state.sprintAnswers[i]||{};
   state.sprintAnswers[i][myRole]=Date.now();
   save();feedback("Réponse enregistrée !","success");renderMain();
-  setTimeout(()=>openSprintChallenge(i),400)
+  setTimeout(()=>{openSprintChallenge(i);goToNextAfter(1800)},400)
  };
  const refreshBtn=document.getElementById("refreshSprint");
  if(refreshBtn)refreshBtn.onclick=async()=>{refreshBtn.disabled=true;await pushToServer();if(currentOpenExtra&&currentOpenExtra.type==="sprint"&&currentOpenExtra.index===i)openSprintChallenge(i)}
@@ -1412,7 +1433,7 @@ function bindLevel(i,isParentView){
    return
   }
   const checkRemoteBtn=document.getElementById("checkRemote");
-  if(checkRemoteBtn)checkRemoteBtn.onclick=()=>{const ok=matchesAnswer(remoteMeta(i),document.getElementById("remoteAnswer").value);if(ok){roleData().localAnswers["remoteCorrect"+i]=true;if(isGroup()&&state.myId){state.groupSolved[i]=state.groupSolved[i]||{};state.groupSolved[i][state.myId]=true}save();if(isGroup()){openLevel(i);feedback(state.completed[i]?"Bonne réponse ! Tout le monde a trouvé : défi validé.":"Bonne réponse ! On attend maintenant les autres.");return}feedback(isSolo()?"Bonne réponse ! Touche « Valider le niveau ».":"Bonne réponse. Il reste à valider le relais.")}else{roleData().attempts[i]=(roleData().attempts[i]||0)+1;save();const gate=document.getElementById("personalGate");if(gate)gate.classList.remove("hidden");if(roleData().attempts[i]>=2&&roleData().hints[i])document.getElementById("researchTogether").classList.remove("hidden");feedback(roleData().attempts[i]===1?"Réponse incorrecte. Un indice peut être débloqué.":"Toujours incorrect. La recherche doit maintenant être faite ensemble.","error")}};
+  if(checkRemoteBtn)checkRemoteBtn.onclick=()=>{const ok=matchesAnswer(remoteMeta(i),document.getElementById("remoteAnswer").value);if(ok){roleData().localAnswers["remoteCorrect"+i]=true;if(isGroup()&&state.myId){state.groupSolved[i]=state.groupSolved[i]||{};state.groupSolved[i][state.myId]=true}save();if(isGroup()){openLevel(i);feedback(state.completed[i]?"Bonne réponse ! Tout le monde a trouvé : défi validé.":"Bonne réponse ! On attend maintenant les autres.");if(state.completed[i])goToNextAfter(1800);return}feedback(isSolo()?"Bonne réponse ! Touche « Valider le niveau ».":"Bonne réponse. Il reste à valider le relais.")}else{roleData().attempts[i]=(roleData().attempts[i]||0)+1;save();const gate=document.getElementById("personalGate");if(gate)gate.classList.remove("hidden");if(roleData().attempts[i]>=2&&roleData().hints[i])document.getElementById("researchTogether").classList.remove("hidden");feedback(roleData().attempts[i]===1?"Réponse incorrecte. Un indice peut être débloqué.":"Toujours incorrect. La recherche doit maintenant être faite ensemble.","error")}};
   const submitSharedT=document.getElementById("submitSharedAnswer");
   if(submitSharedT)submitSharedT.onclick=()=>{const val=document.getElementById("sharedAnswerInput").value.trim();if(!val){feedback("Écris une réponse (ou laisse tomber pour cette fois).","error");return}state.sharedAnswers[i]=state.sharedAnswers[i]||{};state.sharedAnswers[i][myKey()]=val;save();openLevel(i)};
  }
