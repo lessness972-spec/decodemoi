@@ -231,6 +231,7 @@ hr{border:0;border-top:1px solid var(--line);margin:19px 0}
   <div class="kicker">Partie en cours</div>
   <h2 style="margin:5px 0 4px" id="teamTitle"></h2>
   <p class="muted" id="otherStatusLine" style="margin:0 0 14px;font-size:.98rem"></p>
+  <div id="hintInbox"></div>
 
   <div class="progress-card" id="progressCard" tabindex="0" role="button">
     <strong id="progressLabel"></strong>
@@ -238,6 +239,7 @@ hr{border:0;border-top:1px solid var(--line);margin:19px 0}
   </div>
 
   <button class="pill" id="rewardsBadge" style="margin-top:12px;cursor:pointer"></button>
+  <button class="pill hidden" id="discussBadge" style="margin-top:12px;cursor:pointer">📖 Discussions bibliques</button>
 
   <div class="final-code-card" id="finalCodeCard">
     <div class="kicker">Code final</div>
@@ -289,12 +291,14 @@ const LEVELS=[{"mode":"remote","title":"Au commencement","tag":"Relais","desc":"
 const REMOTE_META_BY_NIVEAU={"enfant":{"0":{"question":"Combien de jours de création y a-t-il eu avant le jour où Dieu s’est reposé ?","salt":"RE0","hashes":["1H1W3LY","0E32O50"],"hint":"Le jour d’après, le septième, Dieu s’est reposé.","research":"Lisez ensemble Genèse 1 et comptez les « Il y eut un soir et il y eut un matin ».","answer":"6"},"2":{"question":"Quel oiseau est revenu vers Noé avec une feuille d’olivier dans le bec ?","salt":"RE2","hashes":["1U85EFH"],"hint":"C’est un oiseau blanc, symbole de paix.","research":"Lisez ensemble Genèse 8:8-11.","answer":"colombe"},"4":{"question":"Avec quoi David a-t-il fait tomber le géant Goliath ?","salt":"RE4","hashes":["064CPHI","0V2DXIP","0X03JHF","0ZHV7F2"],"hint":"Il avait choisi cinq pierres lisses dans le lit de la rivière.","research":"Lisez ensemble 1 Samuel 17:40-49.","answer":"fronde"},"6":{"question":"Quel animal Jéhovah a-t-il envoyé pour avaler Jonas ?","salt":"RE6","hashes":["1G8WRAL","1QXOS3P","1XMZUVV","1KCH59A"],"hint":"Un très grand animal qui vit dans la mer.","research":"Lisez ensemble Jonas 1:17.","answer":"énorme poisson"},"8":{"question":"Dans quel endroit Daniel a-t-il été jeté parce qu’il priait Jéhovah ?","salt":"RE8","hashes":["0XRKELT","1L75S50","10GQQ4V","0U0G10K"],"hint":"Des animaux très forts, avec une crinière.","research":"Lisez ensemble Daniel 6:16-22.","answer":"fosse aux lions"},"10":{"question":"Dans l’histoire de la brebis perdue, combien de brebis avait l’homme ?","salt":"RE10","hashes":["0ST7HDM","06QOEMX"],"hint":"Il en laisse 99 pour aller chercher celle qui est perdue.","research":"Lisez ensemble Luc 15:4-7.","answer":"100"}},"junior":{"0":{"question":"Comment s’appelle le premier homme que Jéhovah a formé avec de la poussière du sol ?","salt":"RJ0","hashes":["172KJ7Y"],"hint":"Son nom ressemble au mot hébreu qui veut dire « sol ».","research":"Lisez ensemble Genèse 2:7 et Genèse 5:1.","answer":"Adam"},"2":{"question":"Pendant combien de jours et de nuits la pluie est-elle tombée lors du déluge ?","salt":"RJ2","hashes":["1KL8OWV","04C329Y"],"hint":"Ce nombre revient souvent dans la Bible : Jésus a jeûné autant de jours dans le désert.","research":"Lisez ensemble Genèse 7:12.","answer":"40"},"4":{"question":"À quel peuple appartenait le géant Goliath ?","salt":"RJ4","hashes":["1V8OWB4","16FNVJ7"],"hint":"Il venait de la ville de Gath.","research":"Lisez ensemble 1 Samuel 17:4-8.","answer":"Philistins"},"6":{"question":"Dans quelle grande ville Jéhovah a-t-il envoyé Jonas ?","salt":"RJ6","hashes":["083N11A"],"hint":"C’était une grande ville d’Assyrie.","research":"Lisez ensemble Jonas 1:1, 2.","answer":"Ninive"},"8":{"question":"Quel roi a fait jeter Daniel dans la fosse aux lions ?","salt":"RJ8","hashes":["0E80G6Z","0CW0WB1","1HXLXCJ"],"hint":"C’était un roi mède.","research":"Lisez ensemble Daniel 6:6-16.","answer":"Darius"},"10":{"question":"Dans l’illustration du fils prodigue, combien de fils a le père ?","salt":"RJ10","hashes":["0OOMGME","0O2RQVQ"],"hint":"Le plus jeune part loin, l’aîné reste à la maison.","research":"Lisez ensemble Luc 15:11-32.","answer":"2"}},"ado":{"0":{"question":"Que veut dire le mot « Genèse », titre du premier livre de la Bible ?","salt":"RA0","hashes":["1H1N29P","0RL1NAI","0Y0UD41","01984UZ","1CS27VL"],"hint":"Le premier verset commence par « Au commencement… ».","research":"Cherchez ensemble l’origine du mot « Genèse » dans l’introduction du livre sur jw.org.","answer":"origine"},"2":{"question":"Quel signe Dieu donne-t-il comme signe de l’alliance avec Noé et la terre ?","salt":"RA2","hashes":["0HSYTO2","1OB5GH8"],"hint":"On le voit parfois dans les nuages quand le soleil revient après la pluie.","research":"Lisez ensemble Genèse 9:12-16.","answer":"arc-en-ciel"},"4":{"question":"Comment s’appelait le père de David ?","salt":"RA4","hashes":["0R1ZMMA","1HJ9VEQ"],"hint":"Il habitait Bethléem et avait huit fils.","research":"Lisez ensemble 1 Samuel 17:12.","answer":"Jessé"},"6":{"question":"Combien de jours et de nuits Jonas est-il resté dans le ventre du poisson ?","salt":"RA6","hashes":["1MLC75B","14H6R09"],"hint":"Jésus compare ce temps à celui qu’il passera dans la tombe.","research":"Lisez ensemble Jonas 1:17, puis Matthieu 12:40.","answer":"3"},"8":{"question":"Dans le rêve de Nabuchodonosor, en quoi était la tête de la grande statue ?","salt":"RA8","hashes":["1UQO8OD","07JDSDS","14AZO74","1DGWEFX","1QWGIIC"],"hint":"Le plus précieux des métaux de la statue.","research":"Lisez ensemble Daniel 2:31-38.","answer":"or"},"10":{"question":"Dans l’illustration du bon Samaritain, qui passe sans s’arrêter ? Donnez l’un des deux.","salt":"RA10","hashes":["0UJ9KP5","0LCJ84E"],"hint":"Deux hommes au service du temple.","research":"Lisez ensemble Luc 10:30-37.","answer":"prêtre"}}};
 const NIVEAUX={enfant:"Enfant (6-9 ans)",junior:"Junior (10-13 ans)",ado:"Ado et adulte"};
 function remoteMeta(i){if(isTeam()&&myTeamRole()==="adulte"&&PARENT_META[i+1])return PARENT_META[i+1];return (REMOTE_META_BY_NIVEAU[state.niveau]||REMOTE_META_BY_NIVEAU.junior)[i]}
-const PARENT_META={"1":{"question":"Combien de livres compte la Bible en tout ?","salt":"PJ1","hashes":["1PZDYWU","0VCPHQX"],"hint":"Les Écritures hébraïques en comptent 39.","research":"Ouvrez ensemble la liste des livres au début de la Bible.","answer":"66"},"3":{"question":"Sur quelle montagne Jéhovah est-il descendu devant Moïse et le peuple ?","salt":"PJ3","hashes":["0LVTETS","1NR7ZE2","04ZJKBI","1JR82XW"],"hint":"Elle a donné son nom à une péninsule entre l’Égypte et l’Arabie.","research":"Lisez ensemble Exode 19:11, 18-20.","answer":"Sinaï"},"5":{"question":"Quel apôtre a renié Jésus trois fois avant qu’un coq chante ?","salt":"PJ5","hashes":["005IO53","19BZY2H","0IFRI3C","12JQEHE"],"hint":"Il était pêcheur, et on l’appelait aussi Céphas.","research":"Lisez ensemble Luc 22:34, 54-62.","answer":"Pierre"},"7":{"question":"Dans quel village Jésus a-t-il changé l’eau en vin lors d’un mariage ?","salt":"PJ7","hashes":["10HQ6M5","0YO8SJR"],"hint":"Un village de Galilée ; c’était le commencement de ses miracles.","research":"Lisez ensemble Jean 2:1-11.","answer":"Cana"},"9":{"question":"Combien d’apôtres Jésus a-t-il choisis ?","salt":"PJ9","hashes":["0SNEMQ1","1W72QSR"],"hint":"Autant que les tribus d’Israël.","research":"Lisez ensemble Luc 6:12-16.","answer":"12"},"11":{"question":"Quel est le premier livre des Écritures grecques chrétiennes ?","salt":"PJ11","hashes":["0QT8P40","16GEYLE","0U4KSDW"],"hint":"Il était collecteur d’impôts avant de suivre Jésus.","research":"Ouvrez ensemble la liste des livres de la Bible.","answer":"Matthieu"}};
+// Énigmes des adultes : même récit que le défi, niveau adulte.
+const PARENT_META={"1":{"question":"Dans le jardin d’Éden, Jéhovah a interdit de manger le fruit de l’arbre de la connaissance… de quoi ?","salt":"PT1","hashes":["0W3UVA0","1XHTKVB","1K558VJ","123LQWX","1L632JC","04GBRDS"],"hint":"Le serpent a dit à Ève qu’elle serait comme Dieu, connaissant ces deux choses.","research":"Lisez ensemble Genèse 2:16, 17 et Genèse 3:4, 5.","answer":"du bon et du mauvais"},"3":{"question":"Sur quelles montagnes l’arche s’est-elle posée après le déluge ?","salt":"PT3","hashes":["0UIW3P3","17LA1JT","1B2S1UQ","1XSWEKM","1HX2FEF"],"hint":"Une région montagneuse qui se trouve aujourd’hui à l’est de la Turquie.","research":"Lisez ensemble Genèse 8:4.","answer":"Ararat"},"5":{"question":"Dans quelle vallée l’armée d’Israël et les Philistins se faisaient-ils face quand David a affronté Goliath ?","salt":"PT5","hashes":["0BFKTG8","0CKU48G","1VYJJ0F"],"hint":"Un nom très court : 3 lettres, qui commence par É.","research":"Lisez ensemble 1 Samuel 17:1-3, 19.","answer":"Éla"},"7":{"question":"Vers quelle ville lointaine Jonas a-t-il essayé de fuir au lieu d’aller à Ninive ?","salt":"PT7","hashes":["0CN0MTU","0CX83II","13XJPKE","1JV3AJM"],"hint":"Il est descendu à Joppé et a trouvé un bateau qui allait dans cette ville.","research":"Lisez ensemble Jonas 1:3.","answer":"Tarsis"},"9":{"question":"Combien de fois par jour Daniel priait-il, même après l’interdiction du roi ?","salt":"PT9","hashes":["0YUG5ZX","1OX7KYF","03EXHGC","1BBVL06","0MH4UNT","1O2U5YF"],"hint":"Il s’agenouillait devant ses fenêtres ouvertes en direction de Jérusalem.","research":"Lisez ensemble Daniel 6:10.","answer":"3"},"11":{"question":"Dans l’illustration du semeur, sur combien de sortes de sols les graines tombent-elles ?","salt":"PT11","hashes":["0IIHGSR","0LNRTT7","0VIX2ZL","070KSLD","1L9BCOY","1GS31LU"],"hint":"Le bord du chemin, les endroits rocailleux… et ce n’est pas fini.","research":"Lisez ensemble Matthieu 13:3-8.","answer":"4"}};
 const FINAL_META=[{"salt":"FJ1","hashes":["1SKT1LD","11S6ZW4"],"answer":"7"},{"salt":"FJ2","hashes":["0Y89FVB"],"answer":"J"},{"salt":"FJ3","hashes":["1UKD2GB"],"answer":"lumière"}];
 const FINAL_QUESTIONS=[["Combien de jours compte le récit de la création, en comptant le jour où Dieu se repose ?","numeric",3],["Quelle est la première lettre du nom de Dieu ?","",2],["Dieu dit : « Qu’il y ait de la … » (Genèse 1:3). Quel est ce mot ?","",20]];
 const TOGETHER_META={"1":{"parentHalf":"ARCHE","teenHalf":"ALLIANCE","salt":"TJ1","hashes":["0MPMWXO","0WS9KPM"]},"3":{"parentHalf":"MANNE","teenHalf":"DESERT","salt":"TJ3","hashes":["03YXK58","00GNG56"]},"5":{"parentHalf":"ROC","teenHalf":"SAGESSE","salt":"TJ5","hashes":["1P3QQD3","131ZNOX"]},"7":{"parentHalf":"PAIN","teenHalf":"PARTAGE","salt":"TJ7","hashes":["09SMUH0","1DQXQPO"]},"9":{"parentHalf":"LUMIERE","teenHalf":"CHEMIN","salt":"TJ9","hashes":["1WVA48H","0QOIBEX"]}};
 const PERSONAL_PROMPTS={"Souvenir":["Quel souvenir de famille te fait encore sourire ?","Quel moment aimerais-tu revivre une fois ?"],"Merci":["Pour quoi aimerais-tu remercier Jéhovah aujourd’hui ?","Quelle personne aimerais-tu remercier, et pourquoi ?"],"Prière":["Pour qui aimerais-tu qu’on prie ensemble ?","Qu’aimerais-tu confier à Jéhovah en ce moment ?"],"Rêve":["Quel projet aimerais-tu vraiment réaliser ?","Quel talent aimerais-tu développer ?"],"Bible":["Quel personnage de la Bible te plaît le plus, et pourquoi ?","Quel récit de la Bible aimerais-tu qu’on relise ensemble ?"],"Pardon":["Quelle petite chose aimerais-tu qu’on se pardonne ?","Quand t’es-tu senti(e) pardonné(e) ?"]};
-const SHARED_PROMPT_BY_LEVEL={"0":{"category":"Merci","question":"Pour quoi aimerais-tu remercier Jéhovah aujourd’hui ?"},"2":{"category":"Souvenir","question":"Quel souvenir de famille te fait encore sourire ?"},"4":{"category":"Rêve","question":"Quel talent aimerais-tu développer ?"},"6":{"category":"Bible","question":"Quel personnage de la Bible te plaît le plus, et pourquoi ?"},"8":{"category":"Prière","question":"Pour qui aimerais-tu qu’on prie ensemble ?"},"10":{"category":"Pardon","question":"Quand t’es-tu senti(e) pardonné(e) ?"}};
+// Discussions bibliques (facultatives) : une question sur le récit de chaque défi.
+const SHARED_PROMPT_BY_LEVEL={"0":{"category":"Discussion biblique","question":"Qu’est-ce qui, dans la création, te fait le plus penser à la sagesse ou à l’amour de Jéhovah ?"},"2":{"category":"Discussion biblique","question":"Noé a obéi même quand les autres se moquaient de lui. Dans quelle situation est-ce difficile pour toi d’obéir à Jéhovah ?"},"4":{"category":"Discussion biblique","question":"David a fait confiance à Jéhovah face à Goliath. Quel « géant » (une peur, un problème) aimerais-tu affronter avec l’aide de Jéhovah ?"},"6":{"category":"Discussion biblique","question":"Jonas a d’abord fui sa mission, et Jéhovah a été patient avec lui. Qu’est-ce que ce récit t’apprend sur Jéhovah ?"},"8":{"category":"Discussion biblique","question":"Daniel a continué à prier même quand c’était interdit. Qu’est-ce qui t’aide à prier régulièrement ?"},"10":{"category":"Discussion biblique","question":"Quelle illustration de Jésus préfères-tu, et quelle leçon en tires-tu ?"}};
 const FRAGMENT_COUNT=12;
 const BONUS_META=[{"question":"Quel est le livre le plus long de la Bible ?","salt":"BJ0","hashes":["1NGOBYP","00PMVU3","0D863YW"],"answer":"Psaumes"},{"question":"Quel fils de David est resté célèbre pour sa sagesse ?","salt":"BJ1","hashes":["0XVOY71","04CKCQZ"],"answer":"Salomon"},{"question":"Quel prophète a été emporté dans une tempête, après l’apparition d’un char de feu ?","salt":"BJ2","hashes":["1I5328K"],"answer":"Élie"},{"question":"Quel fils de Jacob, vendu par ses frères, est devenu administrateur en Égypte ?","salt":"BJ3","hashes":["1AR7M0L"],"answer":"Joseph"},{"question":"Combien de plaies ont frappé l’Égypte ?","salt":"BJ4","hashes":["1M1LPJO","11LAOGI"],"answer":"10"},{"question":"Comment s’appelait la femme d’Abraham ?","salt":"BJ5","hashes":["1C490ZD","0VI1M8Z","0V820K0"],"answer":"Sara"},{"question":"Quelle mer le peuple d’Israël a-t-il traversée à pied sec ?","salt":"BJ6","hashes":["0TLLKKJ","117ORUF"],"answer":"mer Rouge"},{"question":"Quel chef des collecteurs d’impôts est monté dans un sycomore pour voir Jésus ?","salt":"BJ7","hashes":["1S4KMJM"],"answer":"Zachée"},{"question":"Sur le chemin de quelle ville Saul (Paul) a-t-il été aveuglé par une lumière du ciel ?","salt":"BJ8","hashes":["1CN15H1"],"answer":"Damas"},{"question":"Comment appelle-t-on la prière enseignée par Jésus en Matthieu 6:9-13 ?","salt":"BJ9","hashes":["12BVLQN","0WTSSB6"],"answer":"prière modèle"},{"question":"Combien de jours Jésus a-t-il jeûné dans le désert ?","salt":"BJ10","hashes":["002IRQC","1KMD24D"],"answer":"40"},{"question":"Qui a succédé à Moïse pour conduire le peuple dans le pays promis ?","salt":"BJ11","hashes":["05A9211"],"answer":"Josué"}];
 const SPRINT_META=[{"question":"Qui a construit l’arche ?","salt":"SJ0","hashes":["1GX5Z6Y"],"answer":"Noé"},{"question":"Combien de commandements Jéhovah a-t-il donnés à Moïse sur des tablettes de pierre ?","salt":"SJ1","hashes":["0Z3D8C4","1WC7T2Q"],"answer":"10"},{"question":"Quel est le premier livre de la Bible ?","salt":"SJ2","hashes":["0SNK4XR"],"answer":"Genèse"},{"question":"Comment s’appelle la mère de Jésus ?","salt":"SJ3","hashes":["1D77R6J"],"answer":"Marie"},{"question":"Quel géant David a-t-il vaincu ?","salt":"SJ4","hashes":["0GTS4GW"],"answer":"Goliath"},{"question":"Quel animal parle à Ève dans le jardin ?","salt":"SJ5","hashes":["0AFOZW0"],"answer":"serpent"},{"question":"Combien de pains Jésus a-t-il utilisés pour nourrir la foule ?","salt":"SJ6","hashes":["1V1RXHX","00UFSO3"],"answer":"5"},{"question":"Dans quel jardin vivaient Adam et Ève ?","salt":"SJ7","hashes":["1QOYLZ5","1GW036Z"],"answer":"Éden"},{"question":"Quel homme très fort tirait sa force de ses cheveux ?","salt":"SJ8","hashes":["0GH1SJT"],"answer":"Samson"},{"question":"Qui a été avalé par un énorme poisson ?","salt":"SJ9","hashes":["0NQ7VMO"],"answer":"Jonas"},{"question":"Quel est le nom de Dieu ?","salt":"SJ10","hashes":["0C1WJKI"],"answer":"Jéhovah"},{"question":"Quel apôtre était collecteur d’impôts avant de suivre Jésus ?","salt":"SJ11","hashes":["0GWIL4T","0Z300LG"],"answer":"Matthieu"}];
@@ -314,7 +318,7 @@ const emptyProfile=()=>({localAnswers:{},attempts:{},hints:{}});
 const FINAL_CODE_LETTERS=["M","U","E","O","D","T","R","I","A","S","U","E"];
 const FINAL_CODE_WORD="DIEUESTAMOUR";
 const FINAL_CODE_DISPLAY="DIEU EST AMOUR";
-const defaultState={created:false,playMode:"duo",players:{},groupSolved:{},myId:"",team:"",teen:"",parentName:"",room:"",activeRole:"teen",completed:Array(LEVELS.length).fill(false),parentAnswers:{},rewards:{},teenLastSeen:0,parentLastSeen:0,sharedAnswers:{},timerStarts:{},togetherUnlocked:{},childJoined:false,finalRiddlesSolved:false,levelsMode:12,niveau:"junior",bonusCompleted:Array(FRAGMENT_COUNT).fill(false),sprintAnswers:{},profileData:{parent:emptyProfile(),teen:emptyProfile()}};
+const defaultState={created:false,playMode:"duo",players:{},groupSolved:{},myId:"",team:"",teen:"",parentName:"",room:"",activeRole:"teen",completed:Array(LEVELS.length).fill(false),parentAnswers:{},rewards:{},teenLastSeen:0,parentLastSeen:0,sharedAnswers:{},timerStarts:{},togetherUnlocked:{},childJoined:false,finalRiddlesSolved:false,levelsMode:12,niveau:"junior",bonusCompleted:Array(FRAGMENT_COUNT).fill(false),sprintAnswers:{},hintRequests:{},profileData:{parent:emptyProfile(),teen:emptyProfile()}};
 
 function normalizeCompleted(values){
  const result=Array(LEVELS.length).fill(false);
@@ -419,7 +423,81 @@ function sharedPromptFor(i){
  if(!sp)return "";
  if(!sa[me])return sharedPromptBlock(i,"","","");
  const others=groupMembers().filter(k=>k!==me&&sa[k]).map(k=>`<p><strong>${esc(memberName(k))} :</strong> ${esc(sa[k])}</p>`).join("");
- return `<hr><div class="notice"><strong>💬 ${esc(sp.category)}</strong><p>${esc(sp.question)}</p><p><strong>Toi :</strong> ${esc(sa[me])}</p>${others||'<p class="muted">Les réponses des autres apparaîtront ici.</p>'}</div>`
+ return `<hr><div class="notice"><strong>📖 Discussion biblique</strong><p>${esc(sp.question)}</p><p><strong>Toi :</strong> ${esc(sa[me])}</p>${others||'<p class="muted">Les réponses des autres apparaîtront ici.</p>'}</div>`
+}
+// --- Demander un indice à un joueur de la partie ---
+function otherMemberKeys(){if(isSolo())return [];if(isGroup())return groupMembers().filter(k=>k!==myKey());return [myKey()==="parent"?"teen":"parent"]}
+function puzzleFor(key,i){
+ const kid=(REMOTE_META_BY_NIVEAU[state.niveau]||REMOTE_META_BY_NIVEAU.junior)[i];
+ if(isTeam())return playerRole(key)==="adulte"&&PARENT_META[i+1]?PARENT_META[i+1]:kid;
+ return key==="parent"&&PARENT_META[i+1]?PARENT_META[i+1]:kid
+}
+function mergeHintRequests(a,b){
+ const out={};
+ [a||{},b||{}].forEach(src=>Object.keys(src).forEach(k=>{
+  if(!/^\d{1,2}$/.test(k))return;const v=src[k]||{};out[k]=out[k]||{};
+  Object.keys(v).slice(0,40).forEach(from=>{
+   if(!/^[A-Za-z0-9]{2,16}$/.test(from))return;const r=v[from]||{};
+   const inc={to:String(r.to||"").slice(0,16),at:Number(r.at)||0,text:String(r.text||"").slice(0,300),answeredAt:Number(r.answeredAt)||0};
+   const cur=out[k][from];
+   if(!cur||inc.at>cur.at){out[k][from]=inc;return}
+   if(inc.at===cur.at&&inc.text&&(!cur.text||inc.answeredAt>cur.answeredAt)){cur.text=inc.text;cur.answeredAt=inc.answeredAt}
+  })
+ }));
+ return out
+}
+function hintAskBlock(i){
+ const others=otherMemberKeys();if(!others.length)return "";
+ const req=((state.hintRequests||{})[i]||{})[myKey()];
+ let html="";
+ if(req&&req.text)html+=`<div class="hintbox"><strong>💡 Indice de ${esc(memberName(req.to))} :</strong> ${esc(req.text)}</div>`;
+ else if(req)html+=`<div class="notice">🙋 Demande envoyée à <strong>${esc(memberName(req.to))}</strong>. Son indice s’affichera ici dès qu’il aura répondu.</div>`;
+ html+=`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">🙋 ${req?"Demander un indice à quelqu’un d’autre":"Demander un indice à un joueur"}</summary><div class="field" style="margin-top:8px"><label for="hintAskTo">À qui ?</label><select id="hintAskTo"><option value="">Choisir…</option>${others.map(k=>`<option value="${esc(k)}">${esc(memberName(k))}</option>`).join("")}</select></div><button class="secondary" id="hintAskSend">Envoyer la demande</button></details>`;
+ return html
+}
+function pendingHintRequestsForMe(){
+ const out=[],me=myKey();
+ Object.entries(state.hintRequests||{}).forEach(([i,reqs])=>Object.entries(reqs||{}).forEach(([from,r])=>{if(r&&r.to===me&&!r.text&&from!==me&&!state.completed[Number(i)])out.push({i:Number(i),from})}));
+ return out
+}
+function renderHintInbox(){
+ const box=document.getElementById("hintInbox");if(!box)return;
+ const list=pendingHintRequestsForMe();
+ box.innerHTML=list.map(x=>`<div class="notice" style="margin:0 0 12px">📩 <strong>${esc(memberName(x.from))}</strong> te demande un indice pour « ${esc(LEVELS[x.i].title)} ». <button class="secondary" style="margin-top:8px" data-hint-reply="${x.i}|${esc(x.from)}">Répondre</button></div>`).join("");
+ box.querySelectorAll("[data-hint-reply]").forEach(b=>b.onclick=()=>{const [i,from]=b.dataset.hintReply.split("|");openHintReply(Number(i),from)})
+}
+function openHintReply(i,from){
+ currentOpenLevel=null;currentOpenExtra=null;
+ const m=puzzleFor(from,i),name=memberName(from);
+ openModal("Donner un indice",LEVELS[i].title,`<p><strong>${esc(name)}</strong> cherche la réponse à cette énigme :</p><div class="notice">${esc(m?m.question:"")}</div><div class="field"><label for="hintReplyText">Ton indice</label><textarea id="hintReplyText" maxlength="300" placeholder="Mets sur la piste, sans donner la réponse"></textarea></div><button class="primary" id="hintReplySend">Envoyer l’indice</button>`);
+ document.getElementById("hintReplySend").onclick=()=>{
+  const text=document.getElementById("hintReplyText").value.trim();
+  if(!text){feedback("Écris un indice.","error");return}
+  const r=((state.hintRequests||{})[i]||{})[from];if(!r){closeModal();return}
+  state.hintRequests[i][from]={...r,text,answeredAt:Date.now()};save();
+  openModal("Indice envoyé","Merci !",`<div class="success">Ton indice a été envoyé à <strong>${esc(name)}</strong> ✓</div><button class="primary" id="hintReplyDone">Fermer</button>`);
+  document.getElementById("hintReplyDone").onclick=()=>{closeModal();renderMain()}
+ }
+}
+// --- Toutes les discussions bibliques, consultables depuis l'écran principal ---
+let discussionsOpen=false;
+function discussionMembers(){return isGroup()?groupMembers():["teen","parent"]}
+function openDiscussions(){
+ currentOpenLevel=null;currentOpenExtra=null;
+ const upTo=state.completed.every(Boolean)?LEVELS.length-1:currentLevelIndex(),me=myKey();
+ const items=Object.keys(SHARED_PROMPT_BY_LEVEL).map(Number).filter(i=>i<=upTo).sort((a,b)=>a-b).map(i=>{
+  const sp=SHARED_PROMPT_BY_LEVEL[i],sa=state.sharedAnswers[i]||{},others=discussionMembers().filter(k=>k!==me&&sa[k]);
+  const answers=sa[me]?`<p><strong>Toi :</strong> ${esc(sa[me])}</p>${others.map(k=>`<p><strong>${esc(memberName(k))} :</strong> ${esc(sa[k])}</p>`).join("")||'<p class="muted">Les réponses des autres apparaîtront ici.</p>'}`
+   :`<div class="field"><label for="discussInput${i}">Ta réponse</label><textarea id="discussInput${i}"></textarea></div><button class="secondary" data-discuss-send="${i}">Envoyer</button>${others.length?`<p class="muted" style="margin-top:6px">${others.length} réponse${others.length>1?"s":""} déjà : réponds pour les voir.</p>`:""}`;
+  return `<div class="notice" style="margin-bottom:12px"><div class="kicker">${esc(LEVELS[i].title)}</div><p><strong>${esc(sp.question)}</strong></p>${answers}</div>`
+ });
+ openModal("Discussions bibliques","📖",items.join("")||'<p class="muted">Les discussions apparaîtront au fil des défis.</p>');
+ discussionsOpen=true;
+ document.querySelectorAll("[data-discuss-send]").forEach(b=>b.onclick=()=>{
+  const i=Number(b.dataset.discussSend),val=document.getElementById("discussInput"+i).value.trim();
+  if(!val){feedback("Écris une réponse.","error");return}
+  state.sharedAnswers[i]=state.sharedAnswers[i]||{};state.sharedAnswers[i][me]=val;save();openDiscussions()
+ })
 }
 function hintWhoOptions(){
  if(isSolo())return `<option>${esc(state.teen||"Moi")}</option>`;
@@ -453,6 +531,7 @@ function sanitizeGame(x={}){
  game.niveau=["enfant","junior","ado"].includes(x.niveau)?x.niveau:"junior";
  game.bonusCompleted=normalizeBoolArrayN(x.bonusCompleted,FRAGMENT_COUNT);
  game.sprintAnswers={...(x.sprintAnswers||{})};
+ game.hintRequests=mergeHintRequests(x.hintRequests,{});
  game.activeRole=x.activeRole==="parent"?"parent":"teen";
  game.playMode=["solo","duo","groupe","equipe"].includes(x.playMode)?x.playMode:"duo";
  game.players=sanitizePlayers(x.players);
@@ -516,7 +595,7 @@ function decodeInvite(code){try{let b=code.replace(/-/g,"+").replace(/_/g,"/");w
 function appLink(params){return location.origin+location.pathname+"?"+params}
 
 function roomApiUrl(room){return location.origin+"/api/room/"+encodeURIComponent(room)}
-function syncPayload(){return {team:state.team,teen:state.teen,parentName:state.parentName,room:state.room,completed:state.completed,parentAnswers:state.parentAnswers,rewards:state.rewards,sharedAnswers:state.sharedAnswers,timerStarts:state.timerStarts,togetherUnlocked:state.togetherUnlocked,childJoined:state.childJoined,finalRiddlesSolved:state.finalRiddlesSolved,levelsMode:state.levelsMode,bonusCompleted:state.bonusCompleted,sprintAnswers:state.sprintAnswers,teenLastSeen:isGroup()?(state.teenLastSeen||0):Date.now(),parentLastSeen:isGroup()&&state.activeRole==="parent"?Date.now():(state.parentLastSeen||0),playMode:state.playMode,players:syncPlayers(),groupSolved:state.groupSolved}}
+function syncPayload(){return {team:state.team,teen:state.teen,parentName:state.parentName,room:state.room,completed:state.completed,parentAnswers:state.parentAnswers,rewards:state.rewards,sharedAnswers:state.sharedAnswers,timerStarts:state.timerStarts,togetherUnlocked:state.togetherUnlocked,childJoined:state.childJoined,finalRiddlesSolved:state.finalRiddlesSolved,levelsMode:state.levelsMode,bonusCompleted:state.bonusCompleted,sprintAnswers:state.sprintAnswers,teenLastSeen:isGroup()?(state.teenLastSeen||0):Date.now(),parentLastSeen:isGroup()&&state.activeRole==="parent"?Date.now():(state.parentLastSeen||0),playMode:state.playMode,players:syncPlayers(),groupSolved:state.groupSolved,hintRequests:state.hintRequests||{}}}
 function syncPlayers(){const p=structuredClone(state.players||{});if(isGroup()&&state.activeRole!=="parent"&&p[state.myId]&&p[state.myId].name)p[state.myId].lastSeen=Date.now();return p}
 function presenceLabel(ts){
  if(!ts)return "jamais connecté";
@@ -589,6 +668,17 @@ function mergeServerState(server){
    }
   })
  }
+ if(server.hintRequests&&typeof server.hintRequests==="object"){
+  const before=state.hintRequests||{},merged=mergeHintRequests(before,server.hintRequests),me=myKey();
+  if(JSON.stringify(merged)!==JSON.stringify(mergeHintRequests(before,{}))){
+   Object.keys(merged).forEach(k=>Object.keys(merged[k]).forEach(from=>{
+    const r=merged[k][from],old=(before[k]||{})[from];
+    if(r.to===me&&from!==me&&!r.text&&(!old||old.at<r.at))turnMsg=memberName(from)+" te demande un indice.";
+    if(from===me&&r.text&&!(old&&old.text===r.text)){dirty.add(Number(k));turnMsg="💡 "+memberName(r.to)+" t’a envoyé un indice."}
+   }));
+   state.hintRequests=merged;changed=true
+  }
+ }
  if(server.groupSolved&&typeof server.groupSolved==="object")Object.keys(server.groupSolved).forEach(k=>{const sv=server.groupSolved[k]||{};state.groupSolved[k]=state.groupSolved[k]||{};Object.keys(sv).forEach(id=>{if(sv[id]&&!state.groupSolved[k][id]){state.groupSolved[k][id]=true;changed=true;dirty.add(Number(k))}})});
  if(groupAutoComplete()){changed=true;if(currentOpenLevel!==null)dirty.add(currentOpenLevel);if(!turnMsg)turnMsg="Tout le monde a trouvé : le défi est validé !"}
  if(server.childJoined&&!state.childJoined){state.childJoined=true;changed=true}
@@ -601,6 +691,7 @@ function mergeServerState(server){
   if(currentOpenLevel!==null&&dirty.has(currentOpenLevel))openLevel(currentOpenLevel);
   if(currentOpenExtra&&dirty.has(currentOpenExtra.index))reopenExtra(currentOpenExtra);
   if(openPos&&!openWasDone&&positionDone(openPos)&&!(openPos.series===1&&openPos.idx===LEVELS.length-1)&&openSchedule.length){feedback(openPos.series===1?"Défi validé ! Place au suivant…":"Validé ! Place au suivant…");goToNextAfter(1800)}
+  if(discussionsOpen&&!modal.classList.contains("hidden")&&document.activeElement?.tagName!=="TEXTAREA")openDiscussions();
   if(turnMsg)fireLocalNotification(turnMsg)
  }else if(presenceChanged&&state.room){
   state=sanitizeGame(state);store.games[state.room]=state;store.activeRoom=state.room;localStorage.setItem(STORE_KEY,JSON.stringify(store));
@@ -632,11 +723,11 @@ function nextPendingStage(server){
 
 const home=document.getElementById("home"),mainGame=document.getElementById("mainGame"),parentGame=document.getElementById("parentGame");
 const modal=document.getElementById("modal"),modalTitle=document.getElementById("modalTitle"),modalTag=document.getElementById("modalTag"),modalBody=document.getElementById("modalBody");
-function openModal(title,tag,body){modalTitle.textContent=title;modalTag.textContent=tag;modalBody.innerHTML=body;modal.classList.remove("hidden")}
+function openModal(title,tag,body){discussionsOpen=false;modalTitle.textContent=title;modalTag.textContent=tag;modalBody.innerHTML=body;modal.classList.remove("hidden")}
 let parentHeartbeatTimer=null;
 function stopParentHeartbeat(){if(parentHeartbeatTimer){clearInterval(parentHeartbeatTimer);parentHeartbeatTimer=null}}
 function pingParentPresence(room){fetch(roomApiUrl(room),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({room,team:"",teen:"",parentName:"",completed:Array(LEVELS.length).fill(false),parentAnswers:{},rewards:{},parentLastSeen:Date.now()})}).catch(()=>{})}
-function closeModal(){modal.classList.add("hidden");currentOpenLevel=null;currentOpenExtra=null;stopParentHeartbeat()}
+function closeModal(){modal.classList.add("hidden");currentOpenLevel=null;currentOpenExtra=null;discussionsOpen=false;stopParentHeartbeat()}
 function feedback(msg,type="success"){const old=modalBody.querySelector(".feedback");if(old)old.remove();const d=document.createElement("div");d.className=type+" feedback";d.textContent=msg;modalBody.prepend(d)}
 function showLockOverlayMessage(overlay,message,autoClose){
  if(!overlay.parentNode||document.getElementById("closeLockOverlay"))return;
@@ -1120,6 +1211,8 @@ function renderMain(){
  document.getElementById("rewardsBadge").textContent="🏆 "+unlockedRewards+(unlockedRewards>1?" récompenses":" récompense");
  document.getElementById("rewardsBadge").onclick=openRewardsModal;
  renderFinalCode();
+ renderHintInbox();
+ const db=document.getElementById("discussBadge");if(db){db.classList.toggle("hidden",isSolo());db.onclick=openDiscussions}
  const mainAction=computeMainAction(),mainBtn=document.getElementById("mainActionBtn");
  mainBtn.textContent=mainAction.label;mainBtn.onclick=mainAction.action;
  renderLevels()
@@ -1208,12 +1301,12 @@ function personalHintBlock(i,hintText){
 function sharedPromptBlock(i,mineVal,otherVal,otherName){
  const sp=SHARED_PROMPT_BY_LEVEL[i];
  if(!sp)return "";
- if(mineVal&&otherVal)return `<hr><div class="notice"><strong>💬 ${esc(sp.category)}</strong><p>${esc(sp.question)}</p><p><strong>Toi :</strong> ${esc(mineVal)}</p><p><strong>${esc(otherName)} :</strong> ${esc(otherVal)}</p></div>`;
- if(mineVal&&!otherVal)return `<hr><div class="notice"><strong>💬 ${esc(sp.category)}</strong><p>${esc(sp.question)}</p><p class="muted">Réponse enregistrée. Vous verrez celle de ${esc(otherName)} dès qu’il/elle aura répondu aussi.</p></div>`;
- return `<hr><div class="notice"><strong>💬 Petit à-côté (facultatif) :</strong> ${esc(sp.question)}</div><div class="field"><label for="sharedAnswerInput">Ta réponse</label><textarea id="sharedAnswerInput" placeholder="Juste entre vous, ça n’empêche pas de valider le niveau"></textarea></div><button class="secondary" id="submitSharedAnswer">Envoyer ma réponse</button>`
+ if(mineVal&&otherVal)return `<hr><div class="notice"><strong>📖 Discussion biblique</strong><p>${esc(sp.question)}</p><p><strong>Toi :</strong> ${esc(mineVal)}</p><p><strong>${esc(otherName)} :</strong> ${esc(otherVal)}</p></div>`;
+ if(mineVal&&!otherVal)return `<hr><div class="notice"><strong>📖 Discussion biblique</strong><p>${esc(sp.question)}</p><p class="muted">Réponse enregistrée. Vous verrez celle de ${esc(otherName)} dès qu’il/elle aura répondu aussi.</p></div>`;
+ return `<hr><div class="notice"><strong>📖 Discussion biblique (facultatif) :</strong> ${esc(sp.question)}</div><div class="field"><label for="sharedAnswerInput">Ta réponse</label><textarea id="sharedAnswerInput" placeholder="Partage ce que tu en penses — ça n’empêche pas de valider le défi"></textarea></div><button class="secondary" id="submitSharedAnswer">Envoyer ma réponse</button>`
 }
 function devAnswerHint(answer){return isDevMode()&&answer?`<p class="muted" style="font-size:.8rem">🛠️ Mode dev — réponse : ${esc(answer)}</p>`:""}
-function remoteLevel(i){const m=remoteMeta(i),sa=state.sharedAnswers[i]||{},iFound=isGroup()&&state.myId&&(state.groupSolved[i]||{})[state.myId];return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}${iFound?`<div class="success"><strong>Tu as trouvé ✓</strong> ${state.completed[i]?"":"On attend maintenant les autres."}</div>`:`<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkRemote">Vérifier</button>`}${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p><p>${isSolo()?"Tu peux chercher dans ta Bible ou sur le téléphone.":isGroup()?"Le téléphone peut être utilisé pour la recherche, avec le groupe réuni.":"Le téléphone peut être utilisé pour la recherche, avec le jeune et le parent réunis."}</p></div>${relayInput(i)}${isGroup()?"":'<button class="primary" id="validateLevel">Valider le niveau</button>'}${sharedPromptFor(i)}`}
+function remoteLevel(i){const m=remoteMeta(i),sa=state.sharedAnswers[i]||{},iFound=isGroup()&&state.myId&&(state.groupSolved[i]||{})[state.myId];return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}${iFound?`<div class="success"><strong>Tu as trouvé ✓</strong> ${state.completed[i]?"":"On attend maintenant les autres."}</div>`:`<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkRemote">Vérifier</button>${hintAskBlock(i)}`}${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p><p>${isSolo()?"Tu peux chercher dans ta Bible ou sur le téléphone.":isGroup()?"Le téléphone peut être utilisé pour la recherche, avec le groupe réuni.":"Le téléphone peut être utilisé pour la recherche, avec le jeune et le parent réunis."}</p></div>${relayInput(i)}${isGroup()?"":'<button class="primary" id="validateLevel">Valider le niveau</button>'}${sharedPromptFor(i)}`}
 // Indices pour trouver les mots du code des activités : lettres mélangées le plus souvent,
 // parfois une devinette ou un rébus. Les mêmes pour tous les téléphones d'une partie (calculés à partir du code de la partie).
 const WORD_CLUES={
@@ -1280,7 +1373,7 @@ function parentOwnAnswer(i){
  const stage=i+1,m=PARENT_META[stage],sa=state.sharedAnswers[i]||{},shared=sharedPromptFor(i);
  if(!m)return `<div class="notice">Pas d’énigme parent pour ce niveau.</div>${shared}`;
  if(state.parentAnswers[i])return `<div class="success"><strong>Tu as déjà répondu à cette énigme ✓</strong></div>${isGroup()?groupStatusHtml(i):`<p class="muted">${esc(state.teen||"Le jeune")} peut valider ce niveau depuis son appareil.</p>`}${shared}`;
- return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkParentOwn">Vérifier</button>${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p></div><button class="primary hidden" id="submitParentOwn">Confirmer la réponse</button>${isGroup()?"<hr>"+groupStatusHtml(i):""}${shared}`
+ return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkParentOwn">Vérifier</button>${hintAskBlock(i)}${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p></div><button class="primary hidden" id="submitParentOwn">Confirmer la réponse</button>${isGroup()?"<hr>"+groupStatusHtml(i):""}${shared}`
 }
 
 function relayInput(i){
@@ -1475,6 +1568,13 @@ function bindLevel(i,isParentView){
   if(category)category.onchange=()=>{const choices=PERSONAL_PROMPTS[category.value]||[];document.getElementById("personalPrompt").value=choices.length?choices[Math.floor(Math.random()*choices.length)]:""};
   const unlock=document.getElementById("unlockHint");
   if(unlock)unlock.onclick=()=>{const who=document.getElementById("personalWho").value,cat=document.getElementById("personalCategory").value,prompt=document.getElementById("personalPrompt").value,answer=document.getElementById("personalAnswer").value.trim();if(!who||!cat||!prompt||!answer){feedback("Complète les choix et écris une réponse ou JOKER.","error");return}roleData().hints[i]={who,category:cat,prompt,answer};save();openLevel(i)};
+  const hintAskSend=document.getElementById("hintAskSend");
+  if(hintAskSend)hintAskSend.onclick=()=>{
+   const to=document.getElementById("hintAskTo").value;
+   if(!to){feedback("Choisis à qui demander.","error");return}
+   state.hintRequests=state.hintRequests||{};state.hintRequests[i]={...(state.hintRequests[i]||{}),[myKey()]:{to,at:Date.now(),text:"",answeredAt:0}};
+   save();openLevel(i);feedback("Demande envoyée à "+memberName(to)+".")
+  };
   if(isParentView){
    const m=PARENT_META[i+1];
    const check=document.getElementById("checkParentOwn");

@@ -106,6 +106,27 @@ function mergeSprintAnswers(a, b) {
   });
   return out;
 }
+// Demandes d'indice entre joueurs : { niveau: { demandeur: { to, at, text, answeredAt } } }.
+// Une nouvelle demande (at plus récent) remplace l'ancienne ; la réponse (text) est conservée.
+function mergeHintRequests(a, b) {
+  const out = {};
+  [a || {}, b || {}].forEach((src) => {
+    Object.keys(src).forEach((k) => {
+      if (!/^\d{1,2}$/.test(k)) return;
+      const v = src[k] || {};
+      out[k] = out[k] || {};
+      Object.keys(v).slice(0, 40).forEach((from) => {
+        if (!/^[A-Za-z0-9]{2,16}$/.test(from)) return;
+        const r = v[from] || {};
+        const inc = { to: String(r.to || "").slice(0, 16), at: Number(r.at) || 0, text: String(r.text || "").slice(0, 300), answeredAt: Number(r.answeredAt) || 0 };
+        const cur = out[k][from];
+        if (!cur || inc.at > cur.at) { out[k][from] = inc; return; }
+        if (inc.at === cur.at && inc.text && (!cur.text || inc.answeredAt > cur.answeredAt)) { cur.text = inc.text; cur.answeredAt = inc.answeredAt; }
+      });
+    });
+  });
+  return out;
+}
 function mergeRoom(existing, incoming) {
   const base = existing || {};
   return {
@@ -125,12 +146,25 @@ function mergeRoom(existing, incoming) {
     playMode: PLAY_MODES.includes(base.playMode) ? base.playMode : (PLAY_MODES.includes(incoming.playMode) ? incoming.playMode : "duo"),
     players: mergePlayers(base.players, incoming.players),
     groupSolved: mergeGroupSolved(base.groupSolved, incoming.groupSolved),
+    hintRequests: mergeHintRequests(base.hintRequests, incoming.hintRequests),
     childJoined: Boolean(base.childJoined || incoming.childJoined),
     finalRiddlesSolved: Boolean(base.finalRiddlesSolved || incoming.finalRiddlesSolved),
     teenLastSeen: Math.max(Number(base.teenLastSeen) || 0, Number(incoming.teenLastSeen) || 0),
     parentLastSeen: Math.max(Number(base.parentLastSeen) || 0, Number(incoming.parentLastSeen) || 0),
     updatedAt: Date.now()
   };
+}
+
+const PRESENCE_WRITE_INTERVAL = 60 * 1000;
+// Tout l'état de la partie, sauf ce qui ne sert qu'à la présence « en ligne » (lastSeen, updatedAt).
+function progressSignature(room) {
+  const { updatedAt, teenLastSeen, parentLastSeen, players, ...rest } = room || {};
+  const p = {};
+  Object.keys(players || {}).sort().forEach((id) => {
+    const { lastSeen, ...keep } = players[id] || {};
+    p[id] = keep;
+  });
+  return JSON.stringify({ ...rest, players: p, seen: { teen: Boolean(teenLastSeen), parent: Boolean(parentLastSeen) } });
 }
 
 async function handleRoom(request, env, code) {
@@ -153,7 +187,17 @@ async function handleRoom(request, env, code) {
     const existingRaw = await env.ROOMS.get(key);
     const existing = existingRaw ? JSON.parse(existingRaw) : null;
     const merged = mergeRoom(existing, body);
-    await env.ROOMS.put(key, JSON.stringify(merged), { expirationTtl: 60 * 60 * 24 * 120 });
+    // Économiser les écritures (quota Cloudflare KV) : on n'écrit que si la partie a vraiment changé,
+    // ou au plus une fois par minute pour mettre à jour la présence « en ligne » des joueurs.
+    const progressChanged = !existing || progressSignature(merged) !== progressSignature(existing);
+    const presenceDue = !existing || Date.now() - (Number(existing.updatedAt) || 0) > PRESENCE_WRITE_INTERVAL;
+    if (!progressChanged && !presenceDue) return json(merged);
+    try {
+      await env.ROOMS.put(key, JSON.stringify(merged), { expirationTtl: 60 * 60 * 24 * 120 });
+    } catch (e) {
+      // Écriture refusée (quota du jour atteint, trop d'écritures simultanées…) : réponse propre au lieu d'un plantage.
+      return json({ error: "save_failed" }, 503);
+    }
     return json(merged);
   }
 
