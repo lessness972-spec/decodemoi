@@ -52,6 +52,7 @@ function mergeSharedAnswers(a, b) {
 }
 const PLAYER_ID_RE = /^[A-Za-z0-9]{4,16}$/;
 const MAX_PLAYERS = 30;
+const PLAYER_ROLES = ["adulte", "jeune"];
 function mergePlayers(a, b) {
   const out = {};
   [a || {}, b || {}].forEach((src) => {
@@ -60,11 +61,15 @@ function mergePlayers(a, b) {
       const v = src[id] || {};
       const name = String(v.name || "").slice(0, 24);
       const cur = out[id];
+      // Rôle choisi par le joueur (mode « à plusieurs ») : le plus récent l'emporte.
+      const role = PLAYER_ROLES.includes(v.role) ? v.role : "";
+      const roleAt = Number(v.roleAt) || 0;
       if (!cur) {
         if (Object.keys(out).length >= MAX_PLAYERS) return;
-        out[id] = { name, joined: Number(v.joined) || 0, lastSeen: Number(v.lastSeen) || 0 };
+        out[id] = { name, joined: Number(v.joined) || 0, lastSeen: Number(v.lastSeen) || 0, role, roleAt };
         return;
       }
+      if (role && roleAt > (cur.roleAt || 0)) { cur.role = role; cur.roleAt = roleAt; }
       if (!cur.name && name) cur.name = name;
       const joined = Number(v.joined) || 0;
       if (joined && (!cur.joined || joined < cur.joined)) cur.joined = joined;
@@ -85,7 +90,7 @@ function mergeGroupSolved(a, b) {
   });
   return out;
 }
-const PLAY_MODES = ["duo", "groupe"];
+const PLAY_MODES = ["duo", "groupe", "equipe"];
 function mergeSprintAnswers(a, b) {
   const out = { ...(a || {}) };
   Object.keys(b || {}).forEach((k) => {

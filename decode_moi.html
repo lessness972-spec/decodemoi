@@ -288,7 +288,7 @@ const LEVELS=[{"mode":"remote","title":"Au commencement","tag":"Relais","desc":"
 // Énigmes du jeune selon le niveau choisi à la création du coffret.
 const REMOTE_META_BY_NIVEAU={"enfant":{"0":{"question":"Combien de jours de création y a-t-il eu avant le jour où Dieu s’est reposé ?","salt":"RE0","hashes":["1H1W3LY","0E32O50"],"hint":"Le jour d’après, le septième, Dieu s’est reposé.","research":"Lisez ensemble Genèse 1 et comptez les « Il y eut un soir et il y eut un matin ».","answer":"6"},"2":{"question":"Quel oiseau est revenu vers Noé avec une feuille d’olivier dans le bec ?","salt":"RE2","hashes":["1U85EFH"],"hint":"C’est un oiseau blanc, symbole de paix.","research":"Lisez ensemble Genèse 8:8-11.","answer":"colombe"},"4":{"question":"Avec quoi David a-t-il fait tomber le géant Goliath ?","salt":"RE4","hashes":["064CPHI","0V2DXIP","0X03JHF","0ZHV7F2"],"hint":"Il avait choisi cinq pierres lisses dans le lit de la rivière.","research":"Lisez ensemble 1 Samuel 17:40-49.","answer":"fronde"},"6":{"question":"Quel animal Jéhovah a-t-il envoyé pour avaler Jonas ?","salt":"RE6","hashes":["1G8WRAL","1QXOS3P","1XMZUVV","1KCH59A"],"hint":"Un très grand animal qui vit dans la mer.","research":"Lisez ensemble Jonas 1:17.","answer":"énorme poisson"},"8":{"question":"Dans quel endroit Daniel a-t-il été jeté parce qu’il priait Jéhovah ?","salt":"RE8","hashes":["0XRKELT","1L75S50","10GQQ4V","0U0G10K"],"hint":"Des animaux très forts, avec une crinière.","research":"Lisez ensemble Daniel 6:16-22.","answer":"fosse aux lions"},"10":{"question":"Dans l’histoire de la brebis perdue, combien de brebis avait l’homme ?","salt":"RE10","hashes":["0ST7HDM","06QOEMX"],"hint":"Il en laisse 99 pour aller chercher celle qui est perdue.","research":"Lisez ensemble Luc 15:4-7.","answer":"100"}},"junior":{"0":{"question":"Comment s’appelle le premier homme que Jéhovah a formé avec de la poussière du sol ?","salt":"RJ0","hashes":["172KJ7Y"],"hint":"Son nom ressemble au mot hébreu qui veut dire « sol ».","research":"Lisez ensemble Genèse 2:7 et Genèse 5:1.","answer":"Adam"},"2":{"question":"Pendant combien de jours et de nuits la pluie est-elle tombée lors du déluge ?","salt":"RJ2","hashes":["1KL8OWV","04C329Y"],"hint":"Ce nombre revient souvent dans la Bible : Jésus a jeûné autant de jours dans le désert.","research":"Lisez ensemble Genèse 7:12.","answer":"40"},"4":{"question":"À quel peuple appartenait le géant Goliath ?","salt":"RJ4","hashes":["1V8OWB4","16FNVJ7"],"hint":"Il venait de la ville de Gath.","research":"Lisez ensemble 1 Samuel 17:4-8.","answer":"Philistins"},"6":{"question":"Dans quelle grande ville Jéhovah a-t-il envoyé Jonas ?","salt":"RJ6","hashes":["083N11A"],"hint":"C’était une grande ville d’Assyrie.","research":"Lisez ensemble Jonas 1:1, 2.","answer":"Ninive"},"8":{"question":"Quel roi a fait jeter Daniel dans la fosse aux lions ?","salt":"RJ8","hashes":["0E80G6Z","0CW0WB1","1HXLXCJ"],"hint":"C’était un roi mède.","research":"Lisez ensemble Daniel 6:6-16.","answer":"Darius"},"10":{"question":"Dans l’illustration du fils prodigue, combien de fils a le père ?","salt":"RJ10","hashes":["0OOMGME","0O2RQVQ"],"hint":"Le plus jeune part loin, l’aîné reste à la maison.","research":"Lisez ensemble Luc 15:11-32.","answer":"2"}},"ado":{"0":{"question":"Que veut dire le mot « Genèse », titre du premier livre de la Bible ?","salt":"RA0","hashes":["1H1N29P","0RL1NAI","0Y0UD41","01984UZ","1CS27VL"],"hint":"Le premier verset commence par « Au commencement… ».","research":"Cherchez ensemble l’origine du mot « Genèse » dans l’introduction du livre sur jw.org.","answer":"origine"},"2":{"question":"Quel signe Dieu donne-t-il comme signe de l’alliance avec Noé et la terre ?","salt":"RA2","hashes":["0HSYTO2","1OB5GH8"],"hint":"On le voit parfois dans les nuages quand le soleil revient après la pluie.","research":"Lisez ensemble Genèse 9:12-16.","answer":"arc-en-ciel"},"4":{"question":"Comment s’appelait le père de David ?","salt":"RA4","hashes":["0R1ZMMA","1HJ9VEQ"],"hint":"Il habitait Bethléem et avait huit fils.","research":"Lisez ensemble 1 Samuel 17:12.","answer":"Jessé"},"6":{"question":"Combien de jours et de nuits Jonas est-il resté dans le ventre du poisson ?","salt":"RA6","hashes":["1MLC75B","14H6R09"],"hint":"Jésus compare ce temps à celui qu’il passera dans la tombe.","research":"Lisez ensemble Jonas 1:17, puis Matthieu 12:40.","answer":"3"},"8":{"question":"Dans le rêve de Nabuchodonosor, en quoi était la tête de la grande statue ?","salt":"RA8","hashes":["1UQO8OD","07JDSDS","14AZO74","1DGWEFX","1QWGIIC"],"hint":"Le plus précieux des métaux de la statue.","research":"Lisez ensemble Daniel 2:31-38.","answer":"or"},"10":{"question":"Dans l’illustration du bon Samaritain, qui passe sans s’arrêter ? Donnez l’un des deux.","salt":"RA10","hashes":["0UJ9KP5","0LCJ84E"],"hint":"Deux hommes au service du temple.","research":"Lisez ensemble Luc 10:30-37.","answer":"prêtre"}}};
 const NIVEAUX={enfant:"Enfant (6-9 ans)",junior:"Junior (10-13 ans)",ado:"Ado et adulte"};
-function remoteMeta(i){return (REMOTE_META_BY_NIVEAU[state.niveau]||REMOTE_META_BY_NIVEAU.junior)[i]}
+function remoteMeta(i){if(isTeam()&&myTeamRole()==="adulte"&&PARENT_META[i+1])return PARENT_META[i+1];return (REMOTE_META_BY_NIVEAU[state.niveau]||REMOTE_META_BY_NIVEAU.junior)[i]}
 const PARENT_META={"1":{"question":"Combien de livres compte la Bible en tout ?","salt":"PJ1","hashes":["1PZDYWU","0VCPHQX"],"hint":"Les Écritures hébraïques en comptent 39.","research":"Ouvrez ensemble la liste des livres au début de la Bible.","answer":"66"},"3":{"question":"Sur quelle montagne Jéhovah est-il descendu devant Moïse et le peuple ?","salt":"PJ3","hashes":["0LVTETS","1NR7ZE2","04ZJKBI","1JR82XW"],"hint":"Elle a donné son nom à une péninsule entre l’Égypte et l’Arabie.","research":"Lisez ensemble Exode 19:11, 18-20.","answer":"Sinaï"},"5":{"question":"Quel apôtre a renié Jésus trois fois avant qu’un coq chante ?","salt":"PJ5","hashes":["005IO53","19BZY2H","0IFRI3C","12JQEHE"],"hint":"Il était pêcheur, et on l’appelait aussi Céphas.","research":"Lisez ensemble Luc 22:34, 54-62.","answer":"Pierre"},"7":{"question":"Dans quel village Jésus a-t-il changé l’eau en vin lors d’un mariage ?","salt":"PJ7","hashes":["10HQ6M5","0YO8SJR"],"hint":"Un village de Galilée ; c’était le commencement de ses miracles.","research":"Lisez ensemble Jean 2:1-11.","answer":"Cana"},"9":{"question":"Combien d’apôtres Jésus a-t-il choisis ?","salt":"PJ9","hashes":["0SNEMQ1","1W72QSR"],"hint":"Autant que les tribus d’Israël.","research":"Lisez ensemble Luc 6:12-16.","answer":"12"},"11":{"question":"Quel est le premier livre des Écritures grecques chrétiennes ?","salt":"PJ11","hashes":["0QT8P40","16GEYLE","0U4KSDW"],"hint":"Il était collecteur d’impôts avant de suivre Jésus.","research":"Ouvrez ensemble la liste des livres de la Bible.","answer":"Matthieu"}};
 const FINAL_META=[{"salt":"FJ1","hashes":["1SKT1LD","11S6ZW4"],"answer":"7"},{"salt":"FJ2","hashes":["0Y89FVB"],"answer":"J"},{"salt":"FJ3","hashes":["1UKD2GB"],"answer":"lumière"}];
 const FINAL_QUESTIONS=[["Combien de jours compte le récit de la création, en comptant le jour où Dieu se repose ?","numeric",3],["Quelle est la première lettre du nom de Dieu ?","",2],["Dieu dit : « Qu’il y ait de la … » (Genèse 1:3). Quel est ce mot ?","",20]];
@@ -328,7 +328,7 @@ function normalizeBoolArrayN(values,n){
 }
 function sanitizePlayers(p){
  const out={};
- if(p&&typeof p==="object")Object.keys(p).slice(0,30).forEach(id=>{if(!/^[A-Za-z0-9]{4,16}$/.test(id))return;const v=p[id]||{};out[id]={name:String(v.name||"").slice(0,24),joined:Number(v.joined)||0,lastSeen:Number(v.lastSeen)||0}});
+ if(p&&typeof p==="object")Object.keys(p).slice(0,30).forEach(id=>{if(!/^[A-Za-z0-9]{4,16}$/.test(id))return;const v=p[id]||{};out[id]={name:String(v.name||"").slice(0,24),joined:Number(v.joined)||0,lastSeen:Number(v.lastSeen)||0,role:["adulte","jeune"].includes(v.role)?v.role:"",roleAt:Number(v.roleAt)||0}});
  return out
 }
 function sanitizeGroupSolved(g){
@@ -336,54 +336,80 @@ function sanitizeGroupSolved(g){
  if(g&&typeof g==="object")Object.keys(g).forEach(k=>{const v=g[k];if(v&&typeof v==="object"){out[k]={};Object.keys(v).forEach(id=>{if(v[id])out[k][id]=true})}});
  return out
 }
-// --- Modes de jeu : solo (un téléphone), duo (parent + jeune), groupe (organisateur + joueurs) ---
+// --- Modes de jeu : solo (un téléphone), equipe (à plusieurs, chacun choisit adulte ou jeune) ---
+// Anciennes parties encore prises en charge : duo (parent + jeune) et groupe (organisateur + joueurs).
 function isSolo(){return state.playMode==="solo"}
-function isGroup(){return state.playMode==="groupe"}
+function isGroup(){return state.playMode==="groupe"||state.playMode==="equipe"}
+function isTeam(){return state.playMode==="equipe"}
+const TEAM_ROLES={adulte:"Adulte",jeune:"Jeune"};
+function playerRole(id){const p=state.players&&state.players[id];return p&&TEAM_ROLES[p.role]?p.role:""}
+function myTeamRole(){return playerRole(state.myId)}
+function roleTag(id){const r=playerRole(id);return r?` <span class="muted">(${TEAM_ROLES[r].toLowerCase()})</span>`:""}
 function newMemberId(){const c="abcdefghjkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<10;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 function groupPlayers(){return Object.entries(state.players||{}).filter(([,p])=>p&&p.name).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0))}
-function groupMembers(){return ["parent",...groupPlayers().map(([id])=>id)]}
-function myKey(){if(state.activeRole==="parent")return "parent";return isGroup()?state.myId:"teen"}
+function groupMembers(){const ids=groupPlayers().map(([id])=>id);return isTeam()?ids:["parent",...ids]}
+function myKey(){if(isTeam())return state.myId;if(state.activeRole==="parent")return "parent";return isGroup()?state.myId:"teen"}
 function myGroupName(){return state.players&&state.players[state.myId]&&state.players[state.myId].name}
 function memberName(key){
  if(key==="parent")return state.parentName||(isGroup()?"L’organisateur":"Le parent");
  if(key==="teen")return state.teen||"Le jeune";
  return (state.players&&state.players[key]&&state.players[key].name)||"Un joueur"
 }
-function groupRemoteDone(i){const ps=groupPlayers();if(!ps.length)return false;const s=state.groupSolved[i]||{};return ps.every(([id])=>s[id])}
+function groupRemoteDone(i){const ps=groupPlayers();if(!ps.length||(isTeam()&&ps.length<2))return false;const s=state.groupSolved[i]||{};return ps.every(([id])=>s[id])}
 function groupAutoComplete(){
  if(!isGroup())return false;
  let changed=false;
- LEVELS.forEach((l,i)=>{if(l.mode==="remote"&&!state.completed[i]&&state.parentAnswers[i]&&groupRemoteDone(i)){state.completed[i]=true;changed=true}});
+ LEVELS.forEach((l,i)=>{if(l.mode==="remote"&&!state.completed[i]&&(isTeam()||state.parentAnswers[i])&&groupRemoteDone(i)){state.completed[i]=true;changed=true}});
  return changed
 }
 function splitCode(full,n){const out=[];let pos=0;for(let k=0;k<n;k++){const size=Math.floor(full.length/n)+(k<full.length%n?1:0);out.push(full.slice(pos,pos+size));pos+=size}return out}
 function groupStatusHtml(i){
  const s=state.groupSolved[i]||{},done=state.completed[i];
- const rows=[`<li>${state.parentAnswers[i]?"✅":"⏳"} ${esc(memberName("parent"))} <span class="muted">(organisateur)</span></li>`].concat(groupPlayers().map(([id,p])=>`<li>${s[id]?"✅":"⏳"} ${esc(p.name)}</li>`));
+ const rows=(isTeam()?[]:[`<li>${state.parentAnswers[i]?"✅":"⏳"} ${esc(memberName("parent"))} <span class="muted">(organisateur)</span></li>`]).concat(groupPlayers().map(([id,p])=>`<li>${s[id]?"✅":"⏳"} ${esc(p.name)}${roleTag(id)}</li>`));
  return `<div class="${done?"success":"notice"}" id="relayStatus"><strong>${done?"Défi validé par tout le groupe ✓":"Qui a trouvé ?"}</strong><ul style="margin:8px 0 0;padding-left:0;list-style:none">${rows.join("")}</ul>${done?"":`<p class="muted" style="margin:8px 0 0">Le défi se valide tout seul quand tout le monde a trouvé. Cet écran se met à jour automatiquement.</p>`}</div>`
 }
 function groupStatusLine(){
  const ps=groupPlayers();
- if(!ps.length)return "En attente des joueurs : envoie-leur le lien d’invitation";
- const online=[["parent",{lastSeen:state.parentLastSeen}],...ps].filter(([k,p])=>k!==myKey()&&presenceLabel(p.lastSeen)==="en ligne").length;
- const base=`${ps.length+1} participants${online?` • ${online} en ligne`:""}`;
+ if(!ps.length||(isTeam()&&ps.length<2))return "En attente des autres joueurs : envoie-leur le lien d’invitation";
+ const online=[...(isTeam()?[]:[["parent",{lastSeen:state.parentLastSeen}]]),...ps].filter(([k,p])=>k!==myKey()&&presenceLabel(p.lastSeen)==="en ligne").length;
+ const base=`${ps.length+(isTeam()?0:1)} participants${online?` • ${online} en ligne`:""}`;
  if(state.levelsMode>12||state.completed.every(Boolean))return base;
  const idx=currentLevelIndex(),lvl=LEVELS[idx];
  if(lvl.mode==="remote"){
-  const s=state.groupSolved[idx]||{},waiting=[...(state.parentAnswers[idx]?[]:[myKey()==="parent"?"toi":memberName("parent")]),...ps.filter(([id])=>!s[id]).map(([id,p])=>id===state.myId?"toi":p.name)];
+  const s=state.groupSolved[idx]||{},waiting=[...(isTeam()||state.parentAnswers[idx]?[]:[myKey()==="parent"?"toi":memberName("parent")]),...ps.filter(([id])=>!s[id]).map(([id,p])=>id===state.myId?"toi":p.name)];
   return waiting.length?`${base} • En attente de : ${waiting.join(", ")}`:base
  }
  return state.togetherUnlocked[idx]?`${base} • Prêts pour l’activité`:`${base} • Retrouvez-vous pour assembler le code`
 }
+function rolePickerHtml(selected){
+ return `<div class="field"><label>Tu es…</label><div class="action-row" id="teamRolePicker" data-selected="${selected||""}">${Object.entries(TEAM_ROLES).map(([k,v])=>`<button type="button" class="${k===selected?"primary":"secondary"}" data-team-role="${k}">${v}</button>`).join("")}</div><p class="muted" style="margin-top:8px;font-size:13px">Un adulte reçoit des énigmes de niveau adulte ; un jeune, celles du niveau choisi pour la partie.</p></div>`
+}
+function bindRolePicker(){
+ document.querySelectorAll("#teamRolePicker [data-team-role]").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("#teamRolePicker [data-team-role]").forEach(b=>b.className=b===btn?"primary":"secondary");
+  document.getElementById("teamRolePicker").dataset.selected=btn.dataset.teamRole
+ })
+}
 function askGroupName(){
- openModal("Bienvenue dans la partie",state.team||"À plusieurs",`<p>Tu rejoins <strong>${esc(state.team)}</strong>, organisée par ${esc(memberName("parent"))}.</p><div class="field"><label for="groupMyName">Ton prénom ou pseudo</label><input id="groupMyName" maxlength="20"></div><button class="primary" id="groupMyNameOk">Rejoindre la partie</button>`);
+ const team=isTeam();
+ openModal("Bienvenue dans la partie",state.team||"À plusieurs",`<p>Tu rejoins <strong>${esc(state.team)}</strong>${team?"":`, organisée par ${esc(memberName("parent"))}`}.</p><div class="field"><label for="groupMyName">Ton prénom ou pseudo</label><input id="groupMyName" maxlength="20" value="${esc(myGroupName()||"")}"></div>${team?rolePickerHtml(myTeamRole()):""}<button class="primary" id="groupMyNameOk">Rejoindre la partie</button>`);
+ if(team)bindRolePicker();
  document.getElementById("groupMyNameOk").onclick=()=>{
   const name=document.getElementById("groupMyName").value.trim();
   if(!name){feedback("Écris ton prénom ou pseudo.","error");return}
+  const role=team?document.getElementById("teamRolePicker").dataset.selected:"";
+  if(team&&!role){feedback("Indique si tu es adulte ou jeune.","error");return}
   if(!state.myId)state.myId=newMemberId();
-  state.players[state.myId]={name,joined:Date.now(),lastSeen:Date.now()};
+  const cur=state.players[state.myId]||{};
+  state.players[state.myId]={...cur,name,joined:cur.joined||Date.now(),lastSeen:Date.now(),...(team?{role,roleAt:Date.now()}:{})};
   save();closeModal();renderMain()
  }
+}
+function changeMyTeamRole(){
+ const role=myTeamRole()==="adulte"?"jeune":"adulte";
+ if(!confirm(`Passer en « ${TEAM_ROLES[role]} » ? Tes prochaines énigmes seront celles des ${role==="adulte"?"adultes":"jeunes"}.`))return;
+ state.players[state.myId]={...state.players[state.myId],role,roleAt:Date.now()};
+ save();closeModal();renderMain()
 }
 function sharedPromptFor(i){
  if(isSolo())return "";
@@ -402,12 +428,13 @@ function hintWhoOptions(){
 }
 function gameCardLabel(g){
  if(g.playMode==="solo")return esc(g.teen||"Joueur")+" (solo)";
+ if(g.playMode==="equipe"){const n=Object.values(g.players||{}).filter(p=>p&&p.name).length;return n+" joueur"+(n>1?"s":"")}
  if(g.playMode==="groupe"){const n=Object.values(g.players||{}).filter(p=>p&&p.name).length;return esc(g.parentName||"Organisateur")+" + "+n+" joueur"+(n>1?"s":"")}
  return esc(g.teen||"Jeune")+" + "+esc(g.parentName||"Parent")
 }
 function lengthHint(mode,len){
- if(String(len)==="24")return mode==="solo"?"Un défi bonus s’ajoute à chaque étape.":mode==="groupe"?"Un défi bonus réservé à l’organisateur s’ajoute à chaque étape.":LENGTH_HINTS[24];
- if(String(len)==="36")return mode==="groupe"?"En plus du bonus, un duel de rapidité : le premier qui trouve gagne.":LENGTH_HINTS[36];
+ if(String(len)==="24")return mode==="solo"?"Un défi bonus s’ajoute à chaque étape.":mode==="equipe"?"Un défi bonus s’ajoute à chaque étape : tout le monde peut y répondre.":mode==="groupe"?"Un défi bonus réservé à l’organisateur s’ajoute à chaque étape.":LENGTH_HINTS[24];
+ if(String(len)==="36")return mode==="groupe"||mode==="equipe"?"En plus du bonus, un duel de rapidité : le premier qui trouve gagne.":LENGTH_HINTS[36];
  return LENGTH_HINTS[12]
 }
 function sanitizeGame(x={}){
@@ -427,7 +454,7 @@ function sanitizeGame(x={}){
  game.bonusCompleted=normalizeBoolArrayN(x.bonusCompleted,FRAGMENT_COUNT);
  game.sprintAnswers={...(x.sprintAnswers||{})};
  game.activeRole=x.activeRole==="parent"?"parent":"teen";
- game.playMode=["solo","duo","groupe"].includes(x.playMode)?x.playMode:"duo";
+ game.playMode=["solo","duo","groupe","equipe"].includes(x.playMode)?x.playMode:"duo";
  game.players=sanitizePlayers(x.players);
  game.groupSolved=sanitizeGroupSolved(x.groupSolved);
  game.myId=typeof x.myId==="string"?x.myId.slice(0,16):"";
@@ -553,7 +580,10 @@ function mergeServerState(server){
   const sp=sanitizePlayers(server.players);state.players=state.players||{};
   Object.keys(sp).forEach(id=>{const sv=sp[id],cur=state.players[id];
    if(!cur||(sv.name&&!cur.name)){state.players[id]={...(cur||{}),...sv,name:(cur&&cur.name)||sv.name};changed=true}
-   else if(sv.lastSeen>(cur.lastSeen||0)){cur.lastSeen=sv.lastSeen;presenceChanged=true}
+   else{
+    if(sv.role&&(sv.roleAt||0)>(cur.roleAt||0)){cur.role=sv.role;cur.roleAt=sv.roleAt;changed=true}
+    if(sv.lastSeen>(cur.lastSeen||0)){cur.lastSeen=sv.lastSeen;presenceChanged=true}
+   }
   })
  }
  if(server.groupSolved&&typeof server.groupSolved==="object")Object.keys(server.groupSolved).forEach(k=>{const sv=server.groupSolved[k]||{};state.groupSolved[k]=state.groupSolved[k]||{};Object.keys(sv).forEach(id=>{if(sv[id]&&!state.groupSolved[k][id]){state.groupSolved[k][id]=true;changed=true;dirty.add(Number(k))}})});
@@ -643,16 +673,16 @@ function showMain(){home.classList.add("hidden");mainGame.classList.remove("hidd
 function showParent(){home.classList.add("hidden");mainGame.classList.add("hidden");parentGame.classList.remove("hidden")}
 function openCreateModal(){
  openModal("Créer une partie","Nouveau parcours",`<div class="field"><label>Comment allez-vous jouer ?</label>
-  <div class="action-row" id="playModePicker" data-selected="duo">
+  <div class="action-row" id="playModePicker" data-selected="equipe">
    <button type="button" class="secondary" data-play="solo">Seul</button>
-   <button type="button" class="primary" data-play="duo">À deux</button>
-   <button type="button" class="secondary" data-play="groupe">À plusieurs</button>
+   <button type="button" class="primary" data-play="equipe">À plusieurs</button>
   </div>
   <p class="muted" id="playModeHint" style="margin-top:8px;font-size:13px"></p>
  </div>
  <div class="field"><label for="newTeam" id="newTeamLabel">Nom de l’équipe</label><input id="newTeam" maxlength="28" placeholder="Ex. Team Sans Indice"></div>
  <div class="field" id="newTeenField"><label for="newTeen" id="newTeenLabel">Prénom ou pseudo du joueur</label><input id="newTeen" maxlength="20"></div>
  <div class="field" id="newParentField"><label for="newParent" id="newParentLabel">Nom affiché pour le parent partenaire</label><input id="newParent" maxlength="24" placeholder="Ex. Maman, Papa, Mes parents"></div>
+ <div id="newRoleField">${rolePickerHtml("")}</div>
  <div class="field"><label>Longueur du parcours</label>
   <div class="action-row" id="lengthPicker" data-selected="12">
    <button type="button" class="primary" data-length="12">12 défis</button>
@@ -671,7 +701,8 @@ function openCreateModal(){
  const TEXTS={
   solo:{hint:"Une seule personne, sur un seul téléphone. Pas de relais à attendre ; les activités se font seul(e) ou avec qui tu veux, sans code à assembler.",team:"Nom de la partie (facultatif)",teen:"Ton prénom ou pseudo",niveau:"Niveau des énigmes",nh:""},
   duo:{hint:"Deux joueurs, chacun sur son téléphone : un parent et un jeune.",team:"Nom de l’équipe",teen:"Prénom ou pseudo du joueur",parent:"Nom affiché pour le parent partenaire",niveau:"Niveau des énigmes du jeune",nh:"Les énigmes du parent restent de niveau adulte."},
-  groupe:{hint:"Trois personnes ou plus, chacune sur son téléphone. Tu es l’organisateur : tu enverras un lien aux joueurs, et chacun donnera son prénom en l’ouvrant. Un défi se valide quand tout le monde a trouvé.",team:"Nom de l’équipe",parent:"Ton nom affiché (organisateur)",niveau:"Niveau des énigmes des joueurs",nh:"Les énigmes de l’organisateur restent de niveau adulte."}
+  groupe:{hint:"Trois personnes ou plus, chacune sur son téléphone. Tu es l’organisateur : tu enverras un lien aux joueurs, et chacun donnera son prénom en l’ouvrant. Un défi se valide quand tout le monde a trouvé.",team:"Nom de l’équipe",parent:"Ton nom affiché (organisateur)",niveau:"Niveau des énigmes des joueurs",nh:"Les énigmes de l’organisateur restent de niveau adulte."},
+  equipe:{hint:"Deux personnes ou plus, chacune sur son téléphone : parents, jeunes, que des adultes ou que des ados. Tu enverras un lien aux autres ; en l’ouvrant, chacun donne son prénom et indique s’il est adulte ou jeune. Un défi se valide quand tout le monde a trouvé son énigme.",team:"Nom de l’équipe",teen:"Ton prénom ou pseudo",niveau:"Niveau des énigmes des jeunes",nh:"Les adultes ont des énigmes de niveau adulte."}
  };
  const refresh=()=>{
   const mode=document.getElementById("playModePicker").dataset.selected,lp=document.getElementById("lengthPicker"),L=TEXTS[mode];
@@ -680,7 +711,8 @@ function openCreateModal(){
   document.getElementById("playModeHint").textContent=L.hint;
   document.getElementById("newTeamLabel").textContent=L.team;
   document.getElementById("newTeenField").classList.toggle("hidden",mode==="groupe");
-  document.getElementById("newParentField").classList.toggle("hidden",mode==="solo");
+  document.getElementById("newParentField").classList.toggle("hidden",mode==="solo"||mode==="equipe");
+  document.getElementById("newRoleField").classList.toggle("hidden",mode!=="equipe");
   if(L.teen)document.getElementById("newTeenLabel").textContent=L.teen;
   if(L.parent)document.getElementById("newParentLabel").textContent=L.parent;
   document.getElementById("newParent").placeholder=mode==="groupe"?"Ex. Maman, Tonton Paul":"Ex. Maman, Papa, Mes parents";
@@ -692,6 +724,7 @@ function openCreateModal(){
   document.querySelectorAll("#playModePicker [data-play]").forEach(b=>b.className=b===btn?"primary":"secondary");
   document.getElementById("playModePicker").dataset.selected=btn.dataset.play;refresh()
  });
+ bindRolePicker();
  document.querySelectorAll("#niveauPicker [data-niveau]").forEach(btn=>btn.onclick=()=>{
   document.querySelectorAll("#niveauPicker [data-niveau]").forEach(b=>b.className=b===btn?"primary":"secondary");
   document.getElementById("niveauPicker").dataset.selected=btn.dataset.niveau
@@ -702,7 +735,7 @@ function openCreateModal(){
  refresh()
 }
 const TUTORIAL_SEEN_KEY="decodeMoiTutorialSeen";
-const DEFAULT_TUTORIAL_BODY=`<p>Deux étapes avant de commencer : installer l’application, puis créer le coffret que le parent envoie au jeune par un lien.</p>
+const DEFAULT_TUTORIAL_BODY=`<p>Deux étapes avant de commencer : installer l’application, puis créer la partie et envoyer le lien aux autres joueurs.</p>
  <h3 style="margin:18px 0 8px">📲 Installer l’application</h3>
  <p style="margin:0 0 4px"><strong>Sur Android (Chrome) :</strong></p>
  <ol style="margin:0 0 16px;padding-left:22px;color:var(--muted);line-height:1.5">
@@ -720,10 +753,10 @@ const DEFAULT_TUTORIAL_BODY=`<p>Deux étapes avant de commencer : installer l’
  <h3 style="margin:20px 0 8px">🔑 Créer un coffret</h3>
  <ol style="margin:0;padding-left:22px;color:var(--muted);line-height:1.5">
   <li>Sur l’écran d’accueil du jeu, appuyez sur <strong>« Créer »</strong> dans la carte « Créer le coffret ».</li>
-  <li>Remplissez le nom de l’équipe, le prénom du jeune et le nom du parent.</li>
+  <li>Choisissez « Seul » ou « À plusieurs », écrivez le nom de l’équipe et votre prénom, et indiquez si vous êtes adulte ou jeune.</li>
   <li>Appuyez sur <strong>« Créer »</strong>.</li>
-  <li>Une fenêtre « Coffret créé » affiche un lien unique : appuyez sur <strong>« Envoyer le lien »</strong> pour le transmettre au jeune (SMS, WhatsApp…).</li>
-  <li>Le jeune ouvre le lien reçu sur son téléphone : son coffret s’installe automatiquement, sans rien recopier.</li>
+  <li>Une fenêtre affiche un lien unique : appuyez sur <strong>« Envoyer le lien »</strong> pour le transmettre aux autres joueurs (SMS, WhatsApp…).</li>
+  <li>Chaque joueur ouvre le lien sur son téléphone : la partie s’installe automatiquement. Il donne son prénom et indique s’il est adulte ou jeune.</li>
  </ol>`;
 let configCache={};
 function loadConfig(){
@@ -837,7 +870,7 @@ function openGameManager(){
  <hr>
  ${state.playMode==="duo"?`<div class="notice"><strong>Profil utilisé sur cet appareil :</strong> ${esc(profileName())}</div>
  <p class="muted" style="margin-top:6px">Ce réglage ne sert que si le jeune et le parent jouent sur le même téléphone (il sépare juste les indices). Si chacun a son propre téléphone, pas besoin d’y toucher.</p>
- <div class="mode-grid"><article class="mode-card"><h3>${esc(state.teen)}</h3><p>Profil du jeune. Les essais et indices restent séparés.</p><button class="${state.activeRole==="teen"?"primary":"secondary"}" data-role="teen">Utiliser ce profil</button></article><article class="mode-card"><h3>${esc(state.parentName)}</h3><p>Profil du parent sur le même appareil.</p><button class="${state.activeRole==="parent"?"primary":"secondary"}" data-role="parent">Utiliser ce profil</button></article></div>`:`<div class="notice"><strong>${isSolo()?"Partie en solo":"Tu joues en tant que"} :</strong> ${esc(isSolo()?state.teen:memberName(myKey()))}</div>${isGroup()?`<p class="muted" style="margin-top:6px">Participants : ${groupMembers().map(k=>esc(memberName(k))).join(", ")}</p>`:""}`}
+ <div class="mode-grid"><article class="mode-card"><h3>${esc(state.teen)}</h3><p>Profil du jeune. Les essais et indices restent séparés.</p><button class="${state.activeRole==="teen"?"primary":"secondary"}" data-role="teen">Utiliser ce profil</button></article><article class="mode-card"><h3>${esc(state.parentName)}</h3><p>Profil du parent sur le même appareil.</p><button class="${state.activeRole==="parent"?"primary":"secondary"}" data-role="parent">Utiliser ce profil</button></article></div>`:`<div class="notice"><strong>${isSolo()?"Partie en solo":"Tu joues en tant que"} :</strong> ${esc(isSolo()?state.teen:memberName(myKey()))}${isTeam()&&myTeamRole()?` (${TEAM_ROLES[myTeamRole()].toLowerCase()})`:""}</div>${isTeam()&&myTeamRole()?`<button class="ghost" id="mgrChangeRole" style="margin-top:8px">Je suis plutôt ${myTeamRole()==="adulte"?"jeune":"adulte"}</button>`:""}${isGroup()?`<p class="muted" style="margin-top:6px">Participants : ${groupMembers().map(k=>esc(memberName(k))+(isTeam()&&playerRole(k)?" ("+TEAM_ROLES[playerRole(k)].toLowerCase()+")":"")).join(", ")}</p>`:""}`}
  ${games.length>1?`<hr><p class="kicker">Changer de partie</p><div class="grid">${cards}</div>`:""}
  <hr>
  <div class="field"><label>Notifications « c’est ton tour »</label><p class="muted" style="margin:2px 0 8px;font-size:.85rem">${esc(notifPermissionLabel())}</p><button class="secondary" id="mgrEnableNotif">Activer les notifications</button></div>
@@ -882,6 +915,7 @@ function openGameManager(){
  document.getElementById("mgrReportIssue").onclick=openReportIssueModal;
  bindDevModeButtons();
  (document.getElementById("mgrSendCoffret")||{}).onclick=openInviteChild;
+ (document.getElementById("mgrChangeRole")||{}).onclick=changeMyTeamRole;
  (document.getElementById("mgrInviteRelay")||{}).onclick=sendRelayNotice;
  document.getElementById("mgrShareApp").onclick=shareAppFile;
  document.getElementById("mgrCopyCode").onclick=copyRoomCode;
@@ -910,7 +944,7 @@ function openRewardsModal(){
   if(payload&&payload.room){
    const room=String(payload.room).toUpperCase();
    const existing=store.games[room];
-   const newGame=existing?sanitizeGame(existing):sanitizeGame({...payload,room,created:true,activeRole:"teen",childJoined:true,myId:payload.playMode==="groupe"?newMemberId():""});
+   const newGame=existing?sanitizeGame(existing):sanitizeGame({...payload,room,created:true,activeRole:"teen",childJoined:true,myId:["groupe","equipe"].includes(payload.playMode)?newMemberId():""});
    store.games[room]=newGame;store.activeRoom=room;
    localStorage.setItem(STORE_KEY,JSON.stringify(store));state=newGame
   }
@@ -944,17 +978,19 @@ document.getElementById("manageBtn").onclick=openGameManager;
 document.getElementById("progressCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.target.click()}});
 document.addEventListener("click",e=>{
  if(e.target?.id==="confirmCreate"){
-  const mode=document.getElementById("playModePicker")?.dataset.selected||"duo";
+  const mode=document.getElementById("playModePicker")?.dataset.selected||"equipe";
   let team=document.getElementById("newTeam").value.trim();
   const teen=document.getElementById("newTeen").value.trim(),parent=document.getElementById("newParent").value.trim();
   if(mode==="solo"){if(!teen){feedback("Écris ton prénom ou pseudo.","error");return}if(!team)team="Partie de "+teen}
   else if(mode==="groupe"){if(!team||!parent){feedback("Complète le nom de l’équipe et ton nom.","error");return}}
+  else if(mode==="equipe"){if(!team||!teen){feedback("Complète le nom de l’équipe et ton prénom.","error");return}if(!document.getElementById("teamRolePicker")?.dataset.selected){feedback("Indique si tu es adulte ou jeune.","error");return}}
   else if(!team||!teen||!parent){feedback("Complète les trois champs.","error");return}
   let levelsMode=Number(document.getElementById("lengthPicker")?.dataset.selected)||12;
   if(mode==="solo"&&levelsMode===36)levelsMode=24;
   state=structuredClone(defaultState);state.created=true;state.playMode=mode;state.team=team;
-  state.teen=mode==="groupe"?"":teen;state.parentName=mode==="solo"?"":parent;
-  state.activeRole=mode==="groupe"?"parent":"teen";state.room=randomRoom();state.parentLastSeen=Date.now();state.levelsMode=levelsMode;
+  state.teen=mode==="groupe"||mode==="equipe"?"":teen;state.parentName=mode==="solo"||mode==="equipe"?"":parent;
+  state.activeRole=mode==="groupe"?"parent":"teen";state.room=randomRoom();state.parentLastSeen=mode==="equipe"?0:Date.now();state.levelsMode=levelsMode;
+  if(mode==="equipe"){state.myId=newMemberId();state.players[state.myId]={name:teen,joined:Date.now(),lastSeen:Date.now(),role:document.getElementById("teamRolePicker").dataset.selected,roleAt:Date.now()}}
   state.niveau=document.getElementById("niveauPicker")?.dataset.selected||"junior";
   if(mode==="solo")state.childJoined=true;
   save();closeModal();showMain();if(mode!=="solo")openInviteChild()
@@ -965,7 +1001,7 @@ function coffretJoinLink(){return appLink("join="+encodeInvite({playMode:state.p
 function openInviteChild(){
  if(isGroup()){
   const ps=groupPlayers();
-  openModal("Inviter les joueurs","À plusieurs",`<p>Envoie ce lien à <strong>chaque joueur</strong> (par message, ou dans un groupe de discussion). En l’ouvrant sur son téléphone, chacun donne son prénom et rejoint la partie.</p>
+  openModal("Inviter les joueurs","À plusieurs",`<p>Envoie ce lien à <strong>chaque joueur</strong> (par message, ou dans un groupe de discussion). En l’ouvrant sur son téléphone, chacun donne son prénom${isTeam()?", indique s’il est adulte ou jeune,":""} et rejoint la partie.</p>
   <div class="code-box">${esc(coffretJoinLink())}</div>
   <div class="action-row" style="margin-top:12px"><button class="primary" id="shareJoin">Envoyer le lien</button><button class="secondary" id="copyJoin">Copier le lien</button></div>
   <p class="muted" style="margin-top:12px">${ps.length?`Déjà dans la partie : ${ps.map(([,p])=>esc(p.name)).join(", ")}.`:"Personne n’a encore rejoint la partie."} On peut rejoindre en cours de route. Tu retrouveras ce lien dans les options (•••).</p>`);
@@ -1013,13 +1049,15 @@ function otherStatusText(){
 function computeMainAction(){
  if(isGroup()){
   if(state.activeRole!=="parent"&&!myGroupName())return{label:"Choisir mon prénom",action:askGroupName};
-  if(state.activeRole==="parent"&&!groupPlayers().length)return{label:"Inviter les joueurs",action:openInviteChild};
+  if(isTeam()&&!myTeamRole())return{label:"Choisir mon rôle",action:askGroupName};
+  if(isTeam()&&groupPlayers().length<2)return{label:"Inviter les joueurs",action:openInviteChild};
+  if(!isTeam()&&state.activeRole==="parent"&&!groupPlayers().length)return{label:"Inviter les joueurs",action:openInviteChild};
  }else if(!state.childJoined)return{label:"Envoyer le coffret",action:openInviteChild};
  if(state.levelsMode>12){
   const schedule=scheduleFor(state.levelsMode);
   if(schedule.every(positionDone))return{label:"Revoir le parcours",action:positionOpenAction(schedule[schedule.length-1])};
   const pos=schedule[currentScheduleIndex(schedule)];
-  const labels={1:"Jouer le défi",2:"Répondre au bonus (parent)",3:"Lancer le duel"};
+  const labels={1:"Jouer le défi",2:isTeam()?"Répondre au bonus":"Répondre au bonus (parent)",3:"Lancer le duel"};
   return{label:labels[pos.series],action:positionOpenAction(pos)}
  }
  const idx=currentLevelIndex();
@@ -1148,7 +1186,7 @@ function sharedPromptBlock(i,mineVal,otherVal,otherName){
  return `<hr><div class="notice"><strong>💬 Petit à-côté (facultatif) :</strong> ${esc(sp.question)}</div><div class="field"><label for="sharedAnswerInput">Ta réponse</label><textarea id="sharedAnswerInput" placeholder="Juste entre vous, ça n’empêche pas de valider le niveau"></textarea></div><button class="secondary" id="submitSharedAnswer">Envoyer ma réponse</button>`
 }
 function devAnswerHint(answer){return isDevMode()&&answer?`<p class="muted" style="font-size:.8rem">🛠️ Mode dev — réponse : ${esc(answer)}</p>`:""}
-function remoteLevel(i){const m=remoteMeta(i),sa=state.sharedAnswers[i]||{};return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkRemote">Vérifier</button>${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p><p>${isSolo()?"Tu peux chercher dans ta Bible ou sur le téléphone.":isGroup()?"Le téléphone peut être utilisé pour la recherche, avec le groupe réuni.":"Le téléphone peut être utilisé pour la recherche, avec le jeune et le parent réunis."}</p></div>${relayInput(i)}${isGroup()?"":'<button class="primary" id="validateLevel">Valider le niveau</button>'}${sharedPromptFor(i)}`}
+function remoteLevel(i){const m=remoteMeta(i),sa=state.sharedAnswers[i]||{},iFound=isGroup()&&state.myId&&(state.groupSolved[i]||{})[state.myId];return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}${iFound?`<div class="success"><strong>Tu as trouvé ✓</strong> ${state.completed[i]?"":"On attend maintenant les autres."}</div>`:`<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkRemote">Vérifier</button>`}${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p><p>${isSolo()?"Tu peux chercher dans ta Bible ou sur le téléphone.":isGroup()?"Le téléphone peut être utilisé pour la recherche, avec le groupe réuni.":"Le téléphone peut être utilisé pour la recherche, avec le jeune et le parent réunis."}</p></div>${relayInput(i)}${isGroup()?"":'<button class="primary" id="validateLevel">Valider le niveau</button>'}${sharedPromptFor(i)}`}
 function togetherGate(i,activityHtml){
  const t=TOGETHER_META[i];
  if(isSolo())return `<div class="notice">En solo : fais cette activité seul(e), ou propose-la à quelqu’un de ta famille. Aucun code n’est nécessaire.</div>${activityHtml}`;
@@ -1182,9 +1220,9 @@ function relayInput(i){
 function openBonusChallenge(i){
  currentOpenLevel=null;currentOpenExtra={type:"bonus",index:i};
  const m=BONUS_META[i],done=state.bonusCompleted[i];
- openModal("Défi bonus",isSolo()?"Série 2 — Bonus":isGroup()?"Série 2 — Organisateur":"Série 2 — Parent",
+ openModal("Défi bonus",isSolo()||isTeam()?"Série 2 — Bonus":isGroup()?"Série 2 — Organisateur":"Série 2 — Parent",
   done?`<div class="success"><strong>Défi bonus déjà validé ✓</strong></div><p>${esc(m.question)}</p><p class="muted">Réponse : ${esc(m.answer)}</p>`
-  :`${isSolo()?"":`<p class="muted" style="margin:0 0 10px">À faire par ${isGroup()?"l’organisateur":"le parent"}, sur son appareil.</p>`}<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}<div class="field"><label for="bonusAnswer">Réponse</label><input id="bonusAnswer"></div><button class="primary" id="checkBonus">Valider</button>`
+  :`${isSolo()?"":isTeam()?`<p class="muted" style="margin:0 0 10px">Ouvert à tout le monde : le premier qui trouve valide le bonus.</p>`:`<p class="muted" style="margin:0 0 10px">À faire par ${isGroup()?"l’organisateur":"le parent"}, sur son appareil.</p>`}<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}<div class="field"><label for="bonusAnswer">Réponse</label><input id="bonusAnswer"></div><button class="primary" id="checkBonus">Valider</button>`
  );
  const btn=document.getElementById("checkBonus");
  if(btn)btn.onclick=()=>{
@@ -1254,7 +1292,7 @@ function currentScheduleIndex(schedule){
 }
 function openLevel(i){
  currentOpenLevel=i;currentOpenExtra=null;
- const isParentView=LEVELS[i].mode==="remote"&&state.activeRole==="parent";
+ const isParentView=LEVELS[i].mode==="remote"&&state.activeRole==="parent"&&!isTeam();
  const fn=[level1,level2,level3,level4,level5,level6,level7,level8,level9,level10,level11,level12][i];
  openModal(LEVELS[i].title,LEVELS[i].mode==="remote"?(isParentView?"Réponse parent":"Relais"):"Activité",isParentView?parentOwnAnswer(i):fn());
  bindLevel(i,isParentView)
@@ -1373,7 +1411,8 @@ function bindLevel(i,isParentView){
    if(submitSharedP)submitSharedP.onclick=()=>{const val=document.getElementById("sharedAnswerInput").value.trim();if(!val){feedback("Écris une réponse (ou laisse tomber pour cette fois).","error");return}state.sharedAnswers[i]=state.sharedAnswers[i]||{};state.sharedAnswers[i].parent=val;state.parentLastSeen=Date.now();save();openLevel(i)};
    return
   }
-  document.getElementById("checkRemote").onclick=()=>{const ok=matchesAnswer(remoteMeta(i),document.getElementById("remoteAnswer").value);if(ok){roleData().localAnswers["remoteCorrect"+i]=true;if(isGroup()&&state.myId){state.groupSolved[i]=state.groupSolved[i]||{};state.groupSolved[i][state.myId]=true}save();if(isGroup()){openLevel(i);feedback(state.completed[i]?"Bonne réponse ! Tout le monde a trouvé : défi validé.":"Bonne réponse ! On attend maintenant les autres.");return}feedback(isSolo()?"Bonne réponse ! Touche « Valider le niveau ».":"Bonne réponse. Il reste à valider le relais.")}else{roleData().attempts[i]=(roleData().attempts[i]||0)+1;save();const gate=document.getElementById("personalGate");if(gate)gate.classList.remove("hidden");if(roleData().attempts[i]>=2&&roleData().hints[i])document.getElementById("researchTogether").classList.remove("hidden");feedback(roleData().attempts[i]===1?"Réponse incorrecte. Un indice peut être débloqué.":"Toujours incorrect. La recherche doit maintenant être faite ensemble.","error")}};
+  const checkRemoteBtn=document.getElementById("checkRemote");
+  if(checkRemoteBtn)checkRemoteBtn.onclick=()=>{const ok=matchesAnswer(remoteMeta(i),document.getElementById("remoteAnswer").value);if(ok){roleData().localAnswers["remoteCorrect"+i]=true;if(isGroup()&&state.myId){state.groupSolved[i]=state.groupSolved[i]||{};state.groupSolved[i][state.myId]=true}save();if(isGroup()){openLevel(i);feedback(state.completed[i]?"Bonne réponse ! Tout le monde a trouvé : défi validé.":"Bonne réponse ! On attend maintenant les autres.");return}feedback(isSolo()?"Bonne réponse ! Touche « Valider le niveau ».":"Bonne réponse. Il reste à valider le relais.")}else{roleData().attempts[i]=(roleData().attempts[i]||0)+1;save();const gate=document.getElementById("personalGate");if(gate)gate.classList.remove("hidden");if(roleData().attempts[i]>=2&&roleData().hints[i])document.getElementById("researchTogether").classList.remove("hidden");feedback(roleData().attempts[i]===1?"Réponse incorrecte. Un indice peut être débloqué.":"Toujours incorrect. La recherche doit maintenant être faite ensemble.","error")}};
   const submitSharedT=document.getElementById("submitSharedAnswer");
   if(submitSharedT)submitSharedT.onclick=()=>{const val=document.getElementById("sharedAnswerInput").value.trim();if(!val){feedback("Écris une réponse (ou laisse tomber pour cette fois).","error");return}state.sharedAnswers[i]=state.sharedAnswers[i]||{};state.sharedAnswers[i][myKey()]=val;save();openLevel(i)};
  }
@@ -1496,16 +1535,16 @@ document.getElementById("rulesBtn").onclick=()=>openModal("Règles de Décode-Mo
 <p><strong>Décode-Moi</strong> est un parcours évolutif : de nouveaux niveaux pourront être ajoutés sans changer le nom du jeu.</p>
 <p>Les niveaux se débloquent uniquement dans l’ordre. Aucune date n’est imposée.</p>
 <p>Un relais alterne avec une activité à réaliser ensemble.</p>
-<p>On peut jouer <strong>seul</strong> (sur un seul téléphone, sans relais ni code à assembler), <strong>à deux</strong> (un parent et un jeune, chacun sur son téléphone) ou <strong>à plusieurs</strong> (un organisateur et des joueurs, chacun sur son téléphone). À plusieurs, un défi se valide quand tout le monde a trouvé, le code des activités est partagé en autant de morceaux que de participants, et le duel revient au plus rapide.</p>
+<p>On peut jouer <strong>seul</strong> (sur un seul téléphone, sans relais ni code à assembler) ou <strong>à plusieurs</strong> (dès deux joueurs, chacun sur son téléphone). À plusieurs, peu importe qui crée la partie : chacun indique s’il est <strong>adulte</strong> ou <strong>jeune</strong>. On peut être plusieurs parents, plusieurs jeunes, ou jouer entre adultes ou entre ados. Un défi se valide quand chacun a trouvé son énigme, le code des activités est partagé en autant de morceaux que de participants, et le duel revient au plus rapide.</p>
 <p>Les énigmes portent sur la Bible : la création, Noé, David, Jonas, Daniel, les illustrations de Jésus… Les activités ensemble invitent à lire un passage, à remercier Jéhovah et à prier ensemble. Elles peuvent trouver leur place pendant votre culte familial.</p>
-<p>À la création du coffret, on choisit le niveau des énigmes du jeune : enfant (6-9 ans), junior (10-13 ans) ou ado et adulte. Les énigmes du parent sont de niveau adulte.</p>
+<p>À la création de la partie, on choisit le niveau des énigmes des jeunes : enfant (6-9 ans), junior (10-13 ans) ou ado et adulte. Les adultes ont des énigmes de niveau adulte. Chacun peut changer de rôle dans les options (•••).</p>
 <p>Après une première erreur, le jeune ou le parent peut obtenir un indice en répondant à une question sur un souvenir, un merci, une prière, un rêve, la Bible ou le pardon.</p>
 <p>Le mot JOKER est toujours accepté. Aucun secret grave, traumatisme ou information dangereuse ne doit être demandé.</p>
 <p>Si la réponse reste introuvable après l’indice, la recherche doit être faite ensemble.</p>
 <p>Les activités et récompenses sans téléphone appliquent la même règle au jeune et aux adultes.</p>
 <p>Les citations et les noms suivent la Traduction du monde nouveau des Saintes Écritures (édition révisée), disponible gratuitement sur jw.org.</p>
 <p>Une récompense débloquée ne doit pas être retirée ensuite comme sanction.</p><p>Sur un appareil partagé, le profil choisi sépare les essais et les indices tout en conservant la progression commune.</p>
-<p>À la création du coffret, on choisit la longueur du parcours : 12 défis (le parcours classique), 24 (avec un défi bonus réservé au parent à chaque étape) ou 36 (avec en plus un duel de rapidité). ${esc(SPRINT_DISCLAIMER)}</p>
+<p>À la création du coffret, on choisit la longueur du parcours : 12 défis (le parcours classique), 24 (avec un défi bonus à chaque étape, ouvert à tout le monde) ou 36 (avec en plus un duel de rapidité). ${esc(SPRINT_DISCLAIMER)}</p>
 <hr><button class="danger" id="resetGame">Supprimer cette partie de cet appareil</button>`);
 document.addEventListener("click",e=>{if(e.target?.id==="resetGame"&&confirm("Supprimer cette partie sur cet appareil ?"))deleteGame(state.room)});
 
