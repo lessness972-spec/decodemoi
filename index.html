@@ -638,25 +638,31 @@ function stopParentHeartbeat(){if(parentHeartbeatTimer){clearInterval(parentHear
 function pingParentPresence(room){fetch(roomApiUrl(room),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({room,team:"",teen:"",parentName:"",completed:Array(LEVELS.length).fill(false),parentAnswers:{},rewards:{},parentLastSeen:Date.now()})}).catch(()=>{})}
 function closeModal(){modal.classList.add("hidden");currentOpenLevel=null;currentOpenExtra=null;stopParentHeartbeat()}
 function feedback(msg,type="success"){const old=modalBody.querySelector(".feedback");if(old)old.remove();const d=document.createElement("div");d.className=type+" feedback";d.textContent=msg;modalBody.prepend(d)}
-function showLockOverlayMessage(overlay,message){
+function showLockOverlayMessage(overlay,message,autoClose){
  if(!overlay.parentNode||document.getElementById("closeLockOverlay"))return;
+ if(autoClose){
+  // Activité débloquée : on montre le message un instant, puis on passe directement à l'activité.
+  if(message&&!overlay.querySelector(".lock-auto-msg"))overlay.insertAdjacentHTML("beforeend",`<p class="lock-auto-msg">${esc(message)}</p>`);
+  setTimeout(()=>overlay.remove(),900);return
+ }
  if(message)overlay.insertAdjacentHTML("beforeend",`<p>${esc(message)}</p>`);
  overlay.insertAdjacentHTML("beforeend",`<button class="primary" id="closeLockOverlay">Continuer</button>`);
  document.getElementById("closeLockOverlay").onclick=()=>overlay.remove()
 }
-function playLockOpenAnimation(message){
+function playLockOpenAnimation(message,autoClose){
  const old=document.getElementById("lockOverlay");if(old)old.remove();
  const overlay=document.createElement("div");overlay.className="lock-overlay";overlay.id="lockOverlay";
  const video=document.createElement("video");
  video.className="lock-media";video.id="lockOverlayVideo";video.src="assets/chest-opening.mp4";
  video.playsInline=true;
- let fallbackTimer=setTimeout(()=>showLockOverlayMessage(overlay,message),20000);
- video.onended=()=>{clearTimeout(fallbackTimer);showLockOverlayMessage(overlay,message)};
- video.onerror=()=>{clearTimeout(fallbackTimer);showLockOverlayMessage(overlay,message)};
+ let fallbackTimer=setTimeout(()=>showLockOverlayMessage(overlay,message,autoClose),20000);
+ video.onended=()=>{clearTimeout(fallbackTimer);showLockOverlayMessage(overlay,message,autoClose)};
+ video.onerror=()=>{clearTimeout(fallbackTimer);showLockOverlayMessage(overlay,message,autoClose)};
+ if(autoClose)overlay.onclick=e=>{if(e.target.tagName!=="BUTTON"){clearTimeout(fallbackTimer);overlay.remove()}};
  video.onloadedmetadata=()=>{
   if(video.duration&&isFinite(video.duration)){
    clearTimeout(fallbackTimer);
-   fallbackTimer=setTimeout(()=>showLockOverlayMessage(overlay,message),video.duration*1000+800)
+   fallbackTimer=setTimeout(()=>showLockOverlayMessage(overlay,message,autoClose),video.duration*1000+800)
   }
  };
  overlay.appendChild(video);
@@ -1208,20 +1214,67 @@ function sharedPromptBlock(i,mineVal,otherVal,otherName){
 }
 function devAnswerHint(answer){return isDevMode()&&answer?`<p class="muted" style="font-size:.8rem">🛠️ Mode dev — réponse : ${esc(answer)}</p>`:""}
 function remoteLevel(i){const m=remoteMeta(i),sa=state.sharedAnswers[i]||{},iFound=isGroup()&&state.myId&&(state.groupSolved[i]||{})[state.myId];return `<p>${esc(m.question)}</p>${devAnswerHint(m.answer)}${iFound?`<div class="success"><strong>Tu as trouvé ✓</strong> ${state.completed[i]?"":"On attend maintenant les autres."}</div>`:`<div class="field"><label for="remoteAnswer">Réponse</label><input id="remoteAnswer"></div><button class="secondary" id="checkRemote">Vérifier</button>`}${personalHintBlock(i,m.hint)}<div id="researchTogether" class="searchbox ${(roleData().attempts[i]||0)>=2&&roleData().hints[i]?"":"hidden"}"><strong>Recherche ensemble obligatoire</strong><p>${esc(m.research)}</p><p>${isSolo()?"Tu peux chercher dans ta Bible ou sur le téléphone.":isGroup()?"Le téléphone peut être utilisé pour la recherche, avec le groupe réuni.":"Le téléphone peut être utilisé pour la recherche, avec le jeune et le parent réunis."}</p></div>${relayInput(i)}${isGroup()?"":'<button class="primary" id="validateLevel">Valider le niveau</button>'}${sharedPromptFor(i)}`}
+// Indices pour trouver les mots du code des activités : lettres mélangées le plus souvent,
+// parfois une devinette ou un rébus. Les mêmes pour tous les téléphones d'une partie (calculés à partir du code de la partie).
+const WORD_CLUES={
+ ARCHE:{devinette:"Immense bateau de bois que Noé a construit pour sauver sa famille et les animaux.",rebus:"🏹 + HE"},
+ ALLIANCE:{devinette:"Promesse solennelle entre Dieu et Noé… et aussi la bague que portent les mariés.",rebus:"💍"},
+ MANNE:{devinette:"Nourriture tombée du ciel chaque matin pour nourrir Israël dans le désert."},
+ DESERT:{devinette:"Lieu sec et plein de sable où Israël a marché pendant 40 ans.",rebus:"🎲 + SERT"},
+ ROC:{devinette:"Grosse pierre très solide : l’homme sage y a bâti sa maison.",rebus:"🪨"},
+ SAGESSE:{devinette:"Salomon l’a demandée à Jéhovah plutôt que la richesse."},
+ PAIN:{devinette:"Jésus en a multiplié cinq pour nourrir la foule.",rebus:"🌲 (ça se prononce pareil)"},
+ PARTAGE:{devinette:"Quand je donne aux autres une partie de ce que j’ai, je fais un…"},
+ LUMIERE:{devinette:"Dieu dit : « Qu’il y ait de la … » (Genèse 1:3)."},
+ CHEMIN:{devinette:"Jésus a dit : « Je suis le …, la vérité et la vie » (Jean 14:6).",rebus:"CHE + 🖐️"}
+};
+function seedInt(str){return parseInt(hash(str),36)||1}
+function seededRandom(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function scrambleWord(word,seed){
+ const rnd=seededRandom(seed);let out=word;
+ for(let n=0;n<12&&out===word;n++){const a=word.split("");for(let k=a.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[a[k],a[j]]=[a[j],a[k]]}out=a.join("")}
+ return out
+}
+function activityWords(i){const t=TOGETHER_META[i];return t?[t.parentHalf,t.teenHalf]:[]}
+// Type d'indice principal de chaque mot : une fois sur deux, l'un des deux mots a une devinette ou un rébus.
+function clueTypes(i){
+ const r=seedInt(state.room+"|"+i),words=activityWords(i),types=["anagramme","anagramme"];
+ if(r%2===1){const w=(r>>1)%2,c=WORD_CLUES[words[w]]||{};types[w]=c.rebus&&(r>>2)%2?"rebus":c.devinette?"devinette":"anagramme"}
+ return types
+}
+function clueHtml(i,w,type){
+ const word=activityWords(i)[w],c=WORD_CLUES[word]||{},label="Mot n°"+(w+1);
+ if(type==="rebus"&&c.rebus)return `<div class="hintbox"><strong>${label} — rébus :</strong> <span style="font-size:1.35em">${esc(c.rebus)}</span><br><small>Un mot de ${word.length} lettres.</small></div>`;
+ if(type==="devinette"&&c.devinette)return `<div class="hintbox"><strong>${label} — devinette :</strong> ${esc(c.devinette)}<br><small>Un mot de ${word.length} lettres.</small></div>`;
+ return `<div class="hintbox"><strong>${label} — lettres mélangées :</strong> <span style="letter-spacing:.18em;font-size:1.15em">${esc(scrambleWord(word,seedInt(state.room+"|"+i+"|"+w)))}</span><br><small>Remets les lettres dans l’ordre pour trouver le mot.</small></div>`
+}
+// Indices du joueur n°k : mot 1, mot 2, puis un autre type d'indice pour les joueurs suivants.
+function cluesForMember(i,k){
+ const types=clueTypes(i),alt=t=>t==="anagramme"?"devinette":"anagramme";
+ if(k===0)return clueHtml(i,0,types[0]);
+ if(k===1)return clueHtml(i,1,types[1]);
+ if(k===2)return clueHtml(i,0,alt(types[0]));
+ if(k===3)return clueHtml(i,1,alt(types[1]));
+ return `<div class="notice">Tu n’as pas d’indice cette fois : aide les autres à trouver les deux mots.</div>`
+}
+function togetherCodeOk(i,value){
+ const words=activityWords(i).map(w=>normalize(w).replace(/\s+/g,"")),v=String(value||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9]/g,"");
+ return words.length===2&&(v===words[0]+words[1]||v===words[1]+words[0])
+}
+const TOGETHER_FIELD=`<div class="field"><label for="togetherCode">Les deux mots trouvés</label><input id="togetherCode" autocapitalize="characters" placeholder="Ex. : mot1 mot2"></div><p class="muted" style="margin:-4px 0 10px;font-size:.85rem">Dans n’importe quel ordre ; majuscules, minuscules et espaces acceptés.</p><button class="primary" id="checkTogether">Débloquer l’activité</button>`;
 function togetherGate(i,activityHtml){
  const t=TOGETHER_META[i];
  if(isSolo())return `<div class="notice">En solo : fais cette activité seul(e), ou propose-la à quelqu’un de ta famille. Aucun code n’est nécessaire.</div>${activityHtml}`;
  if(!t||(state.togetherUnlocked&&state.togetherUnlocked[i]))return activityHtml;
- const devBoth=isDevMode()?`<p class="muted" style="font-size:.8rem">🛠️ Mode dev — code complet : ${esc(t.parentHalf)}${esc(t.teenHalf)}</p>`:"";
+ const devBoth=isDevMode()?`<p class="muted" style="font-size:.8rem">🛠️ Mode dev — les deux mots : ${esc(t.parentHalf)} + ${esc(t.teenHalf)}</p>`:"";
  if(isGroup()){
-  const full=t.parentHalf+t.teenHalf,members=groupMembers(),n=Math.min(members.length,full.length),pieces=splitCode(full,n),k=members.indexOf(myKey());
-  const mine=k>=0&&k<n?`<div class="hintbox"><strong>Ton morceau (n° ${k+1} sur ${n}) :</strong> ${esc(pieces[k])}</div>`:`<div class="notice">Tu n’as pas de morceau cette fois : aide les autres à assembler le code.</div>`;
-  return `${mine}<p>Retrouvez-vous tous. Chacun lit son morceau à voix haute ; assemblez-les dans l’ordre des numéros (1, 2, 3…), puis tapez le code complet sur l’un des téléphones.</p>${devBoth}<div class="field"><label for="togetherCode">Code complet</label><input id="togetherCode" placeholder="Tous les morceaux assemblés"></div><button class="primary" id="checkTogether">Débloquer l’activité</button>`
+  const members=groupMembers(),k=members.indexOf(myKey());
+  return `${k>=0?cluesForMember(i,k):cluesForMember(i,99)}<p>Retrouvez-vous tous. Chacun lit son indice à voix haute ; trouvez ensemble les deux mots, puis tapez-les sur l’un des téléphones.</p>${devBoth}${TOGETHER_FIELD}`
  }
  if(state.activeRole==="parent"){
-  return `<p class="muted" style="margin-top:-4px">Vue parent : ta moitié du code.</p><div class="hintbox"><strong>Ta moitié :</strong> ${esc(t.parentHalf)}</div><p>Retrouve ${esc(state.teen||"le jeune")}, échangez vos moitiés à voix haute, et fais-lui taper le code complet sur son téléphone pour débloquer l’activité.</p>${devBoth}`
+  return `<p class="muted" style="margin-top:-4px">Vue parent : ton indice.</p>${cluesForMember(i,0)}<p>Retrouve ${esc(state.teen||"le jeune")}, lisez vos indices à voix haute, trouvez les deux mots, et fais-les taper sur son téléphone pour débloquer l’activité.</p>${devBoth}`
  }
- return `<div class="hintbox"><strong>Ta moitié :</strong> ${esc(t.teenHalf)}</div><p>Demande à ${esc(state.parentName||"ton parent")} sa moitié du code (visible sur son téléphone), assemblez-les, puis tape le code complet ci-dessous.</p>${devBoth}<div class="field"><label for="togetherCode">Code complet</label><input id="togetherCode" placeholder="Les deux moitiés assemblées"></div><button class="primary" id="checkTogether">Débloquer l’activité</button>`
+ return `${cluesForMember(i,1)}<p>Demande à ${esc(state.parentName||"ton parent")} son indice (visible sur son téléphone), trouvez les deux mots, puis tape-les ci-dessous.</p>${devBoth}${TOGETHER_FIELD}`
 }
 function parentOwnAnswer(i){
  const stage=i+1,m=PARENT_META[stage],sa=state.sharedAnswers[i]||{},shared=sharedPromptFor(i);
@@ -1319,13 +1372,13 @@ function openLevel(i){
  bindLevel(i,isParentView)
 }
 function level1(){return remoteLevel(0)}
-function level2(){return togetherGate(1,`<p>Construisez ensemble la plus haute tour possible avec dix objets de la maison. Ensuite, lisez ensemble le récit de la tour de Babel (Genèse 11:1-9).</p><div class="offline"><strong>📵 Sans téléphone pendant 5 minutes.</strong><p>Choisissez les objets, lancez le chrono, posez les téléphones et construisez.</p><button class="secondary" id="startTimer">Lancer 5 minutes</button><div class="timer hidden" id="timer">05:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div></div><p class="muted">Pour en parler : pourquoi Jéhovah a-t-il arrêté cette construction ? Qu’est-ce qui rend notre famille forte quand nous sommes unis ?</p><button class="primary" id="validateLevel">Valider</button>`)}
+function level2(){return togetherGate(1,`<p>Construisez ensemble la plus haute tour possible avec dix objets de la maison. Ensuite, lisez ensemble le récit de la tour de Babel (Genèse 11:1-9).</p><div class="offline"><strong>📵 Sans téléphone pendant 5 minutes.</strong><p>Choisissez les objets, lancez le chrono, posez les téléphones et construisez.</p><button class="secondary" id="startTimer">Lancer 5 minutes</button><div class="timer hidden" id="timer">05:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div><p class="muted" style="margin:8px 0 0;font-size:.85rem">Le chrono est un repère : vous pouvez valider dès que vous avez fini.</p></div><p class="muted">Pour en parler : pourquoi Jéhovah a-t-il arrêté cette construction ? Qu’est-ce qui rend notre famille forte quand nous sommes unis ?</p><button class="primary" id="validateLevel">Valider</button>`)}
 function level3(){return remoteLevel(2)}
-function level4(){return togetherGate(3,`<p>Trouvez ensemble cinq objets qui représentent chacun une chose pour laquelle vous voulez remercier Jéhovah (une personne, un moment, une qualité…).</p><div class="offline"><strong>📵 7 minutes sans téléphone.</strong><p>À la fin, chacun explique un de ses choix, puis l’un de vous fait une courte prière pour remercier Jéhovah.</p><button class="secondary" id="startTimer">Lancer 7 minutes</button><div class="timer hidden" id="timer">07:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div></div><p class="muted">« Exprimez votre reconnaissance pour tout. » (1 Thessaloniciens 5:18)</p><button class="primary" id="validateLevel">Valider</button>`)}
+function level4(){return togetherGate(3,`<p>Trouvez ensemble cinq objets qui représentent chacun une chose pour laquelle vous voulez remercier Jéhovah (une personne, un moment, une qualité…).</p><div class="offline"><strong>📵 7 minutes sans téléphone.</strong><p>À la fin, chacun explique un de ses choix, puis l’un de vous fait une courte prière pour remercier Jéhovah.</p><button class="secondary" id="startTimer">Lancer 7 minutes</button><div class="timer hidden" id="timer">07:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div><p class="muted" style="margin:8px 0 0;font-size:.85rem">Le chrono est un repère : vous pouvez valider dès que vous avez fini.</p></div><p class="muted">« Exprimez votre reconnaissance pour tout. » (1 Thessaloniciens 5:18)</p><button class="primary" id="validateLevel">Valider</button>`)}
 function level5(){return remoteLevel(4)}
-function level6(){return togetherGate(5,`<p>Lisez ensemble l’illustration de la maison construite sur le roc (Matthieu 7:24-27). Puis construisez une petite maison avec des cartes, des livres ou des briques, assez solide pour résister quand on souffle dessus.</p><div class="offline"><strong>📵 Sans téléphone pendant dix minutes.</strong><p>Lancez le chrono ensemble, posez les téléphones et construisez.</p><button class="secondary" id="startTimer">Lancer 10 minutes</button><div class="timer hidden" id="timer">10:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div></div><div class="field"><label for="bridgeResult">Résultat</label><select id="bridgeResult"><option value="">Choisir…</option><option>La maison a tenu</option><option>La maison a presque tenu</option><option>Nous avons essayé plusieurs solutions</option></select></div><p class="muted">Pour en parler : comment mettre en pratique les paroles de Jésus cette semaine ?</p><button class="primary" id="validateLevel">Valider</button>`)}
+function level6(){return togetherGate(5,`<p>Lisez ensemble l’illustration de la maison construite sur le roc (Matthieu 7:24-27). Puis construisez une petite maison avec des cartes, des livres ou des briques, assez solide pour résister quand on souffle dessus.</p><div class="offline"><strong>📵 Sans téléphone pendant dix minutes.</strong><p>Lancez le chrono ensemble, posez les téléphones et construisez.</p><button class="secondary" id="startTimer">Lancer 10 minutes</button><div class="timer hidden" id="timer">10:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div><p class="muted" style="margin:8px 0 0;font-size:.85rem">Le chrono est un repère : vous pouvez valider dès que vous avez fini.</p></div><div class="field"><label for="bridgeResult">Résultat</label><select id="bridgeResult"><option value="">Choisir…</option><option>La maison a tenu</option><option>La maison a presque tenu</option><option>Nous avons essayé plusieurs solutions</option></select></div><p class="muted">Pour en parler : comment mettre en pratique les paroles de Jésus cette semaine ?</p><button class="primary" id="validateLevel">Valider</button>`)}
 function level7(){return remoteLevel(6)}
-function level8(){return togetherGate(7,`<p>Préparez ensemble une boisson ou un goûter simple. Avant de le partager, l’un de vous fait une courte prière pour remercier Jéhovah pour ce repas.</p><div class="offline"><strong>📵 15 minutes sans téléphone.</strong><p>Le choix doit être réaliste et réalisable avec ce qui est disponible.</p><button class="secondary" id="startTimer">Lancer 15 minutes</button><div class="timer hidden" id="timer">15:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div></div><p class="muted">« Priez constamment. » (1 Thessaloniciens 5:17)</p><button class="primary" id="validateLevel">Valider</button>`)}
+function level8(){return togetherGate(7,`<p>Préparez ensemble une boisson ou un goûter simple. Avant de le partager, l’un de vous fait une courte prière pour remercier Jéhovah pour ce repas.</p><div class="offline"><strong>📵 15 minutes sans téléphone.</strong><p>Le choix doit être réaliste et réalisable avec ce qui est disponible.</p><button class="secondary" id="startTimer">Lancer 15 minutes</button><div class="timer hidden" id="timer">15:00</div><div id="timerDone" class="success hidden">Temps écoulé.</div><p class="muted" style="margin:8px 0 0;font-size:.85rem">Le chrono est un repère : vous pouvez valider dès que vous avez fini.</p></div><p class="muted">« Priez constamment. » (1 Thessaloniciens 5:17)</p><button class="primary" id="validateLevel">Valider</button>`)}
 function level9(){return remoteLevel(8)}
 function level10(){return togetherGate(9,`<p>Faites une sortie de 20 à 45 minutes ensemble.</p><div class="offline"><strong>Téléphones rangés pour tout le monde.</strong></div><p>Retrouvez trois merveilles de la création : une plante, un animal (même tout petit) et quelque chose dans le ciel. Lisez ensuite Genèse 1:31 : « Dieu regarda tout ce qu’il avait fait et vit que c’était très bon. »</p><div class="field"><label for="miniTrip">Qu’est-ce qui vous a le plus émerveillés ?</label><input id="miniTrip" maxlength="100"></div><button class="primary" id="validateLevel">Valider</button>`)}
 function level11(){return remoteLevel(10)}
@@ -1440,8 +1493,8 @@ function bindLevel(i,isParentView){
  const checkTogether=document.getElementById("checkTogether");
  if(checkTogether)checkTogether.onclick=()=>{
   const t=TOGETHER_META[i];
-  if(t&&matchesAnswer(t,document.getElementById("togetherCode").value)){state.togetherUnlocked=state.togetherUnlocked||{};state.togetherUnlocked[i]=true;save();openLevel(i);playLockOpenAnimation("Activité débloquée !")}
-  else feedback(isGroup()?"Code incorrect. Vérifiez les morceaux et leur ordre (1, 2, 3…).":"Code incorrect. Vérifiez les deux moitiés avec votre enfant/parent.","error")
+  if(t&&togetherCodeOk(i,document.getElementById("togetherCode").value)){state.togetherUnlocked=state.togetherUnlocked||{};state.togetherUnlocked[i]=true;save();openLevel(i);playLockOpenAnimation("Activité débloquée !",true)}
+  else feedback("Ce n’est pas encore ça. Vérifiez les deux mots trouvés grâce aux indices.","error")
  };
  const checkFinalRiddles=document.getElementById("checkFinalRiddles");
  if(checkFinalRiddles)checkFinalRiddles.onclick=()=>{
@@ -1467,11 +1520,7 @@ function bindLevel(i,isParentView){
    if(!isSolo()&&!state.parentAnswers[i]){feedback("Il manque encore la réponse du parent. Touche « Vérifier maintenant » après qu’il ait répondu.","error");return}
    completeLevel(i);return
   }
-  if(i===1&&timerNotDone(1,5)){feedback("Terminez d’abord les cinq minutes sans téléphone.","error");return}
-  if(i===3&&timerNotDone(3,7)){feedback("Terminez d’abord les sept minutes sans téléphone.","error");return}
-  if(i===5&&timerNotDone(5,10)){feedback("Terminez d’abord les dix minutes sans téléphone.","error");return}
   if(i===5&&!document.getElementById("bridgeResult").value){feedback("Sélectionnez le résultat de la maison.","error");return}
-  if(i===7&&timerNotDone(7,15)){feedback("Terminez d’abord les quinze minutes sans téléphone.","error");return}
   if(i===9&&!document.getElementById("miniTrip").value.trim()){feedback("Indiquez ce qui vous a émerveillés.","error");return}
   if(i===11){
    const val=normalize(document.getElementById("finalWord").value).replace(/\s+/g,"");
