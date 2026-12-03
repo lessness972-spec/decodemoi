@@ -133,7 +133,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 
 .progress-card:hover{border-color:#45536f;transform:translateY(-1px)}
 .progress-card strong{color:var(--white);font-size:15px}
 .final-code-card{border:1px solid var(--card-border);border-radius:14px;padding:13px 15px;background:var(--card);margin-top:12px}
-.code-tile{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-family:var(--sans);font-weight:900;font-size:14px;border:1px solid var(--card-border);background:#0e1830;color:var(--muted-soft)}
+.code-tile{min-width:32px;padding:0 5px;height:32px;border-radius:9px;display:grid;place-items:center;font-family:var(--sans);font-weight:900;font-size:14px;border:1px solid var(--card-border);background:#0e1830;color:var(--muted-soft)}
 .code-tile.found{background:var(--cyan);color:#031522;border-color:transparent}
 .code-tile.new{animation:codePop .6s ease}
 @keyframes codePop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -141,6 +141,56 @@ input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 
 .lock-overlay .lock-media{max-width:min(72vw,340px);max-height:44vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .lock-overlay p{max-width:52ch;font-size:19px;line-height:1.6;margin-top:22px;color:var(--white);white-space:pre-line}
 .lock-overlay button{margin-top:26px}
+/* Coffre final : la clé arrive, entre dans la serrure, tourne ; éclairs ; le coffre s'ouvre ; message lettre par lettre */
+.chest-overlay{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#0d2a3a 0%,#040c18 62%,#02060d 100%);cursor:pointer}
+.chest-overlay::after{content:"";position:absolute;inset:0;background:#c9fff6;opacity:0;pointer-events:none}
+.chest-stage{position:relative;width:min(74vw,320px);aspect-ratio:1;flex-shrink:0;perspective:700px}
+.chest-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%)}
+.chest-closed{opacity:0;transform:scale(.85)}
+.chest-open{opacity:0}
+.chest-glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(64,224,208,.6),transparent 66%);opacity:0;filter:blur(12px)}
+.chest-key{position:absolute;left:48.5%;top:52.8%;width:46%;height:auto;transform-origin:4% 50%;opacity:0;transform:translate(80%,-50%);filter:drop-shadow(0 0 8px rgba(255,205,90,.75));pointer-events:none}
+.chest-bolts{position:absolute;inset:-8%;width:116%;height:116%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 4px #7ffcf0) drop-shadow(0 0 10px #2fe0d0)}
+.chest-sparks i{position:absolute;bottom:48%;left:calc(28% + var(--x) * .44);width:6px;height:6px;border-radius:50%;background:#b8fff4;box-shadow:0 0 10px #5ff;opacity:0}
+.chest-text{margin-top:6px;max-width:520px}
+.chest-msg{font-family:var(--serif,Georgia,serif);font-size:clamp(24px,7.2vw,38px);font-weight:900;letter-spacing:.05em;line-height:1.25;color:#fff;text-shadow:0 0 18px rgba(64,224,208,.75)}
+.chest-msg .w{display:inline-block;white-space:nowrap}
+.chest-msg .l{display:inline-block;opacity:0;transform:translateY(12px)}
+.chest-ref{color:var(--cyan-bright,#5ff);font-weight:700;margin-top:8px;opacity:0}
+.chest-lesson{max-width:44ch;margin:12px auto 0;line-height:1.6;color:#dfe9f5;font-size:17px;opacity:0}
+.chest-overlay #chestContinue{margin-top:20px;opacity:0}
+.chest-skip{position:absolute;bottom:14px;left:0;right:0;font-size:12px;color:rgba(255,255,255,.45)}
+.chest-overlay.play .chest-closed{animation:chestIn .6s ease-out forwards,chestShake .7s 2s ease-in-out,chestHide .3s 2.6s forwards}
+.chest-overlay.play .chest-key{animation:keyIn .9s .6s cubic-bezier(.2,.8,.3,1) forwards,keyTurn .45s 1.6s ease-in-out forwards,chestHide .25s 2.55s forwards}
+.chest-overlay.play .chest-bolts{animation:boltFlicker .75s 1.95s linear forwards}
+.chest-overlay.play .chest-glow{animation:chestGlow 1s 1.7s ease-in forwards}
+.chest-overlay.play::after{animation:chestFlash .7s 2.55s ease-out}
+.chest-overlay.play .chest-open{animation:chestShow .55s 2.6s ease-out forwards}
+.chest-overlay.play .chest-sparks i{animation:chestSpark calc(1.7s * var(--s)) calc(2.8s + var(--d)) ease-out infinite}
+.chest-overlay.play .chest-msg .l{animation:chestLetter .35s calc(3.3s + var(--k) * .07s) ease-out forwards}
+.chest-overlay.play .chest-ref{animation:chestFade .5s 4.6s forwards}
+.chest-overlay.play .chest-lesson{animation:chestFade .6s 5s forwards}
+.chest-overlay.play #chestContinue{animation:chestFade .5s 5.6s forwards}
+.chest-overlay.play .chest-skip{animation:chestHide .4s 5.6s forwards}
+.chest-overlay.done .chest-closed,.chest-overlay.done .chest-key,.chest-overlay.done .chest-bolts{animation:none;opacity:0}
+.chest-overlay.done .chest-open,.chest-overlay.done .chest-glow{animation:none;opacity:1;transform:none;filter:none}
+.chest-overlay.done .chest-glow{filter:blur(12px);transform:scale(1.2)}
+.chest-overlay.done .chest-msg .l,.chest-overlay.done .chest-ref,.chest-overlay.done .chest-lesson,.chest-overlay.done #chestContinue{animation:none;opacity:1;transform:none}
+.chest-overlay.done::after{animation:none}
+.chest-overlay.done .chest-skip{display:none}
+@keyframes chestIn{to{opacity:1;transform:scale(1)}}
+@keyframes keyIn{0%{opacity:0;transform:translate(80%,-50%)}35%{opacity:1}100%{opacity:1;transform:translate(-3%,-50%)}}
+@keyframes keyTurn{from{opacity:1;transform:translate(-3%,-50%) rotateX(0)}to{opacity:1;transform:translate(-3%,-50%) rotateX(78deg)}}
+@keyframes boltFlicker{0%{opacity:0}8%{opacity:1}18%{opacity:.15}30%{opacity:1}45%{opacity:.3}58%{opacity:1}75%{opacity:.5}100%{opacity:0}}
+@keyframes chestShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}75%{transform:rotate(-1.5deg)}}
+@keyframes chestHide{to{opacity:0}}
+@keyframes chestShow{0%{opacity:0;transform:scale(1.08);filter:brightness(2.2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes chestGlow{to{opacity:1;transform:scale(1.2)}}
+@keyframes chestFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
+@keyframes chestSpark{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:1}100%{opacity:0;transform:translateY(-150px) scale(.4)}}
+@keyframes chestLetter{to{opacity:1;transform:none}}
+@keyframes chestFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.chest-overlay.play *{animation-duration:.01s!important;animation-delay:0s!important}}
 .muted{color:var(--muted);line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
 .level-tiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -318,6 +368,15 @@ const emptyProfile=()=>({localAnswers:{},attempts:{},hints:{}});
 const FINAL_CODE_LETTERS=["M","U","E","O","D","T","R","I","A","S","U","E"];
 const FINAL_CODE_WORD="DIEUESTAMOUR";
 const FINAL_CODE_DISPLAY="DIEU EST AMOUR";
+// Messages cachés possibles (12 lettres, une par défi), chacun avec 3 énigmes de coffre qui donnent des indices.
+// Le message est tiré à partir du code de la partie : le même sur tous les téléphones d'une partie.
+const FINAL_SETS=[{"word":"DIEUESTAMOUR","display":"DIEU EST AMOUR","ref":"1 Jean 4:8","lesson":"","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW0_0","hashes":["1E4X29Y","0FLR98Q"],"answer":"Dieu"}},{"q":"Selon Jean 13:35, à quoi reconnaîtra-t-on les disciples de Jésus ? À leur…","numeric":false,"max":30,"meta":{"salt":"FW0_1","hashes":["0J4D3GE","19MSCCM"],"answer":"amour"}},{"q":"Complétez Jean 4:24 : « Dieu … un Esprit. »","numeric":false,"max":30,"meta":{"salt":"FW0_2","hashes":["1D0VFLR"],"answer":"est"}}]},{"word":"LOUEZJEHOVAH","display":"LOUEZ JÉHOVAH","ref":"Psaume 117:1","lesson":"Chaque jour est une occasion de remercier et de louer Jéhovah, ensemble.","riddles":[{"q":"Quel est le nom de Dieu (Psaume 83:18) ?","numeric":false,"max":30,"meta":{"salt":"FW1_0","hashes":["1JOHY85"],"answer":"Jéhovah"}},{"q":"Quand on chante les qualités de quelqu’un pour l’honorer, on le…","numeric":false,"max":30,"meta":{"salt":"FW1_1","hashes":["126M9UG","1C6VMPQ","05HPQUY"],"answer":"loue"}},{"q":"Quel livre de la Bible contient 150 chants de louange ?","numeric":false,"max":30,"meta":{"salt":"FW1_2","hashes":["1EX961U","1KQEA9X"],"answer":"Psaumes"}}]},{"word":"LAPAIXDEDIEU","display":"LA PAIX DE DIEU","ref":"Philippiens 4:6, 7","lesson":"Quand on confie ses soucis à Jéhovah dans la prière, sa paix garde notre cœur et notre esprit.","riddles":[{"q":"Quel est le contraire de la guerre ?","numeric":false,"max":30,"meta":{"salt":"FW2_0","hashes":["07IW9UF"],"answer":"paix"}},{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW2_1","hashes":["0VNUI8H","10NDDHB"],"answer":"Dieu"}},{"q":"Selon Philippiens 4:6, au lieu de s’inquiéter, on fait connaître ses demandes à Dieu par la…","numeric":false,"max":30,"meta":{"salt":"FW2_2","hashes":["1K6PP2E","0T1KX8N"],"answer":"prière"}}]},{"word":"DIEUNOUSAIME","display":"DIEU NOUS AIME","ref":"1 Jean 4:19","lesson":"Jéhovah nous a aimés le premier : à nous de nous aimer les uns les autres.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW3_0","hashes":["0Q15VZD","0TK1EUV"],"answer":"Dieu"}},{"q":"Complétez Jean 3:16 : « Car Dieu a tant … le monde… »","numeric":false,"max":30,"meta":{"salt":"FW3_1","hashes":["0XXCFYT","00I1242","00S0NT1"],"answer":"aimé"}},{"q":"Quel petit mot veut dire « toi et moi ensemble » ?","numeric":false,"max":30,"meta":{"salt":"FW3_2","hashes":["1LYQLQ5"],"answer":"nous"}}]},{"word":"CHERCHEZDIEU","display":"CHERCHEZ DIEU","ref":"Matthieu 6:33","lesson":"Chercher d’abord le Royaume et Jéhovah, c’est le meilleur choix de vie.","riddles":[{"q":"Complétez Matthieu 6:33 : « Continuez donc à … d’abord le Royaume. »","numeric":false,"max":30,"meta":{"salt":"FW4_0","hashes":["1NRZKO3","04DZV6R"],"answer":"chercher"}},{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW4_1","hashes":["1RHE723","1HXZUJL"],"answer":"Dieu"}},{"q":"Dans l’illustration de la brebis perdue, que fait le berger pour la retrouver ? Il la…","numeric":false,"max":30,"meta":{"salt":"FW4_2","hashes":["01L7QT5","0D56HM9"],"answer":"cherche"}}]},{"word":"JEHOVAHTAIME","display":"JÉHOVAH T’AIME","ref":"Jean 3:16","lesson":"Jéhovah t’aime, et tu comptes beaucoup pour lui.","riddles":[{"q":"Quel est le nom de Dieu (Psaume 83:18) ?","numeric":false,"max":30,"meta":{"salt":"FW5_0","hashes":["176BAPL"],"answer":"Jéhovah"}},{"q":"Complétez Jean 3:16 : « Car Dieu a tant … le monde… »","numeric":false,"max":30,"meta":{"salt":"FW5_1","hashes":["0LO3ARR","01FU9H8","01PTV67"],"answer":"aimé"}},{"q":"Quand on dit « tu » à quelqu’un, à qui parle-t-on ? À…","numeric":false,"max":30,"meta":{"salt":"FW5_2","hashes":["0NX8C4W","0NR50NN"],"answer":"toi"}}]},{"word":"PRIEZCONSTAMMENT","display":"PRIEZ CONSTAMMENT","ref":"1 Thessaloniciens 5:17","lesson":"On peut parler à Jéhovah à tout moment : il nous écoute toujours.","riddles":[{"q":"Comment appelle-t-on le fait de parler à Jéhovah ?","numeric":false,"max":30,"meta":{"salt":"FW6_0","hashes":["0LW6KB4","0FNWGTX"],"answer":"prière"}},{"q":"Quel mot qui commence par C veut dire « tout le temps, sans arrêt » ?","numeric":false,"max":30,"meta":{"salt":"FW6_1","hashes":["1K5NGPH","0N8B9MS","091XD4X","1P3KO16"],"answer":"constamment"}},{"q":"Combien de fois par jour Daniel priait-il (Daniel 6:10) ?","numeric":true,"max":3,"meta":{"salt":"FW6_2","hashes":["1RC4I04","1PWJSEE","1YRCT2V","1G1MPBD"],"answer":"3"}}]},{"word":"DIEUESTLUMIERE","display":"DIEU EST LUMIÈRE","ref":"1 Jean 1:5","lesson":"En Jéhovah il n’y a aucune obscurité : suivre ses conseils éclaire notre chemin.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW7_0","hashes":["0H5174L","0DCWH57"],"answer":"Dieu"}},{"q":"Complétez Genèse 1:3 : « Qu’il y ait de la … »","numeric":false,"max":30,"meta":{"salt":"FW7_1","hashes":["1QCR86Q"],"answer":"lumière"}},{"q":"Complétez Jean 4:24 : « Dieu … un Esprit. »","numeric":false,"max":30,"meta":{"salt":"FW7_2","hashes":["0VCOSRY"],"answer":"est"}}]},{"word":"REJOUISSEZVOUS","display":"RÉJOUISSEZ-VOUS","ref":"Philippiens 4:4","lesson":"Même dans les difficultés, on peut garder la joie grâce à Jéhovah.","riddles":[{"q":"Quel sentiment est le contraire de la tristesse ?","numeric":false,"max":30,"meta":{"salt":"FW8_0","hashes":["0P8MJPE","10EFG7M"],"answer":"joie"}},{"q":"Quand on est rempli de joie, on se…","numeric":false,"max":30,"meta":{"salt":"FW8_1","hashes":["0JXZXNY","0KHZ51W","0KRYQQV"],"answer":"réjouit"}},{"q":"Pour parler à plusieurs personnes à la fois, dit-on « tu » ou « vous » ?","numeric":false,"max":30,"meta":{"salt":"FW8_2","hashes":["0KH0XZ6"],"answer":"vous"}}]},{"word":"AIMEZVOSENNEMIS","display":"AIMEZ VOS ENNEMIS","ref":"Matthieu 5:44","lesson":"Jésus nous apprend à aimer même ceux qui ne nous aiment pas.","riddles":[{"q":"Quel est le contraire d’un ami ?","numeric":false,"max":30,"meta":{"salt":"FW9_0","hashes":["14CBEUE","160WOVJ"],"answer":"ennemi"}},{"q":"Complétez Jean 3:16 : « Car Dieu a tant … le monde… »","numeric":false,"max":30,"meta":{"salt":"FW9_1","hashes":["0XY3MD7","0IDVUYG","0INVGNF"],"answer":"aimé"}},{"q":"Qui a dit, dans le Sermon sur la montagne, de prier pour ceux qui nous persécutent ?","numeric":false,"max":30,"meta":{"salt":"FW9_2","hashes":["0SSEYII","05JH0HH"],"answer":"Jésus"}}]},{"word":"DIEUESTFIDELE","display":"DIEU EST FIDÈLE","ref":"1 Corinthiens 10:13","lesson":"Jéhovah ne nous laissera jamais affronter une épreuve trop dure pour nous.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW10_0","hashes":["1V0CKI9","1LE9LRZ"],"answer":"Dieu"}},{"q":"Comment appelle-t-on quelqu’un qui tient toujours ses promesses et ne laisse jamais tomber ses amis ?","numeric":false,"max":30,"meta":{"salt":"FW10_1","hashes":["01K4CF0","089593A"],"answer":"fidèle"}},{"q":"Complétez Jean 4:24 : « Dieu … un Esprit. »","numeric":false,"max":30,"meta":{"salt":"FW10_2","hashes":["1TNL0U2"],"answer":"est"}}]},{"word":"DIEUAVECNOUS","display":"DIEU AVEC NOUS","ref":"Matthieu 1:23","lesson":"Jéhovah n’abandonne jamais ceux qui l’aiment.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW11_0","hashes":["0ECM1WG","16KJ80K"],"answer":"Dieu"}},{"q":"Quel nom donné à Jésus, cité en Matthieu 1:23, veut dire « Dieu avec nous » ?","numeric":false,"max":30,"meta":{"salt":"FW11_1","hashes":["08LKCN8","0I2MZ1K","1L9BXVN"],"answer":"Emmanuel"}},{"q":"Quel petit mot veut dire « toi et moi ensemble » ?","numeric":false,"max":30,"meta":{"salt":"FW11_2","hashes":["10SHWR0"],"answer":"nous"}}]},{"word":"PARDONNEZVOUS","display":"PARDONNEZ-VOUS","ref":"Colossiens 3:13","lesson":"Jéhovah nous pardonne généreusement : faisons de même les uns envers les autres.","riddles":[{"q":"Que fait-on quand on n’en veut plus à quelqu’un qui nous a fait du mal ?","numeric":false,"max":30,"meta":{"salt":"FW12_0","hashes":["1XD3BGZ","08HZCER","1OQ3IHU","07AF4AS","16MGMS8"],"answer":"pardonner"}},{"q":"Combien de fois Jésus a-t-il dit à Pierre de pardonner (Matthieu 18:22) ?","numeric":true,"max":3,"meta":{"salt":"FW12_1","hashes":["0RZJGWD","0C69Y8B"],"answer":"77"}},{"q":"Pour parler à plusieurs personnes à la fois, dit-on « tu » ou « vous » ?","numeric":false,"max":30,"meta":{"salt":"FW12_2","hashes":["1B1RRZV"],"answer":"vous"}}]},{"word":"LESAGEECOUTE","display":"LE SAGE ÉCOUTE","ref":"Proverbes 1:5","lesson":"Écouter les bons conseils, c’est faire preuve de sagesse.","riddles":[{"q":"Comment appelle-t-on une personne qui a de la sagesse ?","numeric":false,"max":30,"meta":{"salt":"FW13_0","hashes":["1YTGCCF"],"answer":"sage"}},{"q":"Que fait-on avec ses oreilles quand quelqu’un nous parle ?","numeric":false,"max":30,"meta":{"salt":"FW13_1","hashes":["1MF7HWL","1CA0JO5","06JJJKA"],"answer":"écoute"}},{"q":"Quel roi a demandé la sagesse à Jéhovah plutôt que la richesse ?","numeric":false,"max":30,"meta":{"salt":"FW13_2","hashes":["0WYOUS2","1TZDJW8"],"answer":"Salomon"}}]},{"word":"LEROYAUMEDEDIEU","display":"LE ROYAUME DE DIEU","ref":"Marc 1:15","lesson":"Le Royaume de Dieu est la meilleure des bonnes nouvelles.","riddles":[{"q":"Complétez Matthieu 6:10 : « Que ton … vienne. »","numeric":false,"max":30,"meta":{"salt":"FW14_0","hashes":["0XO4SHE","0W33V1Z"],"answer":"Royaume"}},{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW14_1","hashes":["0XU960K","0VPCSCW"],"answer":"Dieu"}},{"q":"Qui Jéhovah a-t-il choisi pour être le Roi de ce Royaume ?","numeric":false,"max":30,"meta":{"salt":"FW14_2","hashes":["17LXREK","1DEBF5N","0NFP5B9"],"answer":"Jésus"}}]},{"word":"LABIBLEDITVRAI","display":"LA BIBLE DIT VRAI","ref":"Jean 17:17","lesson":"La Bible, la Parole de Dieu, dit la vérité : on peut lui faire confiance.","riddles":[{"q":"Comment s’appelle le livre qui contient la Parole de Dieu ?","numeric":false,"max":30,"meta":{"salt":"FW15_0","hashes":["0616TZ1"],"answer":"Bible"}},{"q":"Quel est le contraire de « faux » ?","numeric":false,"max":30,"meta":{"salt":"FW15_1","hashes":["03NE4FM"],"answer":"vrai"}},{"q":"Combien de livres compte la Bible ?","numeric":true,"max":3,"meta":{"salt":"FW15_2","hashes":["0GD1E1R","1CKKTFO"],"answer":"66"}}]},{"word":"DIEUESTPROCHE","display":"DIEU EST PROCHE","ref":"Psaume 34:18","lesson":"Quand on a le cœur brisé, Jéhovah est tout près de nous.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW16_0","hashes":["0FYG5OB","1JUXO0X"],"answer":"Dieu"}},{"q":"Quel est le contraire de « loin » ?","numeric":false,"max":30,"meta":{"salt":"FW16_1","hashes":["1HDB12C","14CE8N1","053NY3B"],"answer":"proche"}},{"q":"Complétez Jean 4:24 : « Dieu … un Esprit. »","numeric":false,"max":30,"meta":{"salt":"FW16_2","hashes":["035S84O"],"answer":"est"}}]},{"word":"HEUREUXLESDOUX","display":"HEUREUX LES DOUX","ref":"Matthieu 5:5","lesson":"Aux yeux de Jéhovah, la douceur est une vraie force.","riddles":[{"q":"Par quel mot commence chacune des béatitudes du Sermon sur la montagne : « … ceux qui… » ?","numeric":false,"max":30,"meta":{"salt":"FW17_0","hashes":["1183Q2F"],"answer":"heureux"}},{"q":"Quel est le contraire de « dur » ou « brutal » ?","numeric":false,"max":30,"meta":{"salt":"FW17_1","hashes":["1ERJ4JM","1BLXG2E","1M6QMNL"],"answer":"doux"}},{"q":"Où Jésus a-t-il prononcé les béatitudes ? Sur la…","numeric":false,"max":30,"meta":{"salt":"FW17_2","hashes":["0YZFCVQ"],"answer":"montagne"}}]},{"word":"DIEUNEMENTPAS","display":"DIEU NE MENT PAS","ref":"Tite 1:2","lesson":"Tout ce que Jéhovah promet se réalisera, car il ne ment jamais.","riddles":[{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW18_0","hashes":["1DBT9L5","1DVIDP3"],"answer":"Dieu"}},{"q":"Que fait quelqu’un qui ne dit pas la vérité ?","numeric":false,"max":30,"meta":{"salt":"FW18_1","hashes":["1OJRA3T","0PA55G8","1I3ZG3A","1NMFU6X"],"answer":"ment"}},{"q":"Combien de fois Pierre a-t-il dit qu’il ne connaissait pas Jésus ?","numeric":true,"max":3,"meta":{"salt":"FW18_2","hashes":["01RFSGJ","14ATAM5","0YGUVJU","16A4V24"],"answer":"3"}}]},{"word":"LAJOIEDEDONNER","display":"LA JOIE DE DONNER","ref":"Actes 20:35","lesson":"Il y a plus de bonheur à donner qu’à recevoir.","riddles":[{"q":"Quel sentiment est le contraire de la tristesse ?","numeric":false,"max":30,"meta":{"salt":"FW19_0","hashes":["13KIP9O","0Y18UGO"],"answer":"joie"}},{"q":"Complétez Actes 20:35 : « Il y a plus de bonheur à … qu’à recevoir. »","numeric":false,"max":30,"meta":{"salt":"FW19_1","hashes":["0OPR9XM"],"answer":"donner"}},{"q":"Combien de petites pièces la veuve pauvre a-t-elle données au temple (Luc 21:2) ?","numeric":true,"max":3,"meta":{"salt":"FW19_2","hashes":["1DVA3GR","0G157NH"],"answer":"2"}}]},{"word":"CONFIETOIADIEU","display":"CONFIE-TOI À DIEU","ref":"Proverbes 3:5","lesson":"Quand on fait confiance à Jéhovah de tout son cœur, il rend nos chemins droits.","riddles":[{"q":"Complétez Proverbes 3:5 : « Fais … à Jéhovah de tout ton cœur. »","numeric":false,"max":30,"meta":{"salt":"FW20_0","hashes":["1LL060X"],"answer":"confiance"}},{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW20_1","hashes":["149S2PD","0JJ2KDB"],"answer":"Dieu"}},{"q":"Quand on dit « tu » à quelqu’un, à qui parle-t-on ? À…","numeric":false,"max":30,"meta":{"salt":"FW20_2","hashes":["1SUJC7H","0FEJY8I"],"answer":"toi"}}]},{"word":"AIMETONPROCHAIN","display":"AIME TON PROCHAIN","ref":"Matthieu 22:39","lesson":"Aimer les autres comme soi-même, c’est ce que Jésus nous demande.","riddles":[{"q":"Complétez Jean 3:16 : « Car Dieu a tant … le monde… »","numeric":false,"max":30,"meta":{"salt":"FW21_0","hashes":["159ENZG","1O2NPNX","1NSO3YY"],"answer":"aimé"}},{"q":"Dans l’illustration du bon Samaritain, Jésus explique qui est notre…","numeric":false,"max":30,"meta":{"salt":"FW21_1","hashes":["1AC98H9","02PCCUL"],"answer":"prochain"}},{"q":"Qui a raconté l’illustration du bon Samaritain ?","numeric":false,"max":30,"meta":{"salt":"FW21_2","hashes":["02DJFYW","0D1BAG1","1O9SSQF"],"answer":"Jésus"}}]},{"word":"LAPAROLEDEDIEU","display":"LA PAROLE DE DIEU","ref":"Hébreux 4:12","lesson":"La Parole de Dieu est vivante : elle peut toucher notre cœur.","riddles":[{"q":"Complétez Jean 1:1 : « Au commencement était la … »","numeric":false,"max":30,"meta":{"salt":"FW22_0","hashes":["1G9VG98"],"answer":"Parole"}},{"q":"Qui a créé les cieux et la terre (Genèse 1:1) ?","numeric":false,"max":30,"meta":{"salt":"FW22_1","hashes":["1JWNA4V","1L7UAST"],"answer":"Dieu"}},{"q":"Combien de livres compte la Bible ?","numeric":true,"max":3,"meta":{"salt":"FW22_2","hashes":["14LOPH1","0IYPGTU"],"answer":"66"}}]},{"word":"JEHOVAHPARDONNE","display":"JÉHOVAH PARDONNE","ref":"Psaume 86:5","lesson":"Jéhovah est bon et prêt à pardonner à ceux qui se tournent vers lui.","riddles":[{"q":"Quel est le nom de Dieu (Psaume 83:18) ?","numeric":false,"max":30,"meta":{"salt":"FW23_0","hashes":["1CSPV39"],"answer":"Jéhovah"}},{"q":"Que fait-on quand on n’en veut plus à quelqu’un qui nous a fait du mal ?","numeric":false,"max":30,"meta":{"salt":"FW23_1","hashes":["0R7A2OS","1G8WK2U","1LSQPTF","0JEXRRV","027SLCB"],"answer":"pardonner"}},{"q":"Combien de fois Jésus a-t-il dit à Pierre de pardonner (Matthieu 18:22) ?","numeric":true,"max":3,"meta":{"salt":"FW23_2","hashes":["04EMVDU","1535UYI"],"answer":"77"}}]}];
+function finalSet(){
+ if(state.finalV!==2)return {legacy:true,word:FINAL_CODE_WORD,display:FINAL_CODE_DISPLAY,ref:"1 Jean 4:8",lesson:"",riddles:FINAL_QUESTIONS.map((fq,n)=>({q:fq[0],numeric:!!fq[1],max:fq[2],meta:FINAL_META[n]}))};
+ return FINAL_SETS[seedInt(state.room+"|message")%FINAL_SETS.length]
+}
+function finalLetters(){const set=finalSet();return set.legacy?FINAL_CODE_LETTERS:splitCode(scrambleWord(set.word,seedInt(state.room+"|lettres")),12)}
+function lettersOnly(v){return String(v||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z]/g,"")}
 const defaultState={created:false,playMode:"duo",players:{},groupSolved:{},myId:"",team:"",teen:"",parentName:"",room:"",activeRole:"teen",completed:Array(LEVELS.length).fill(false),parentAnswers:{},rewards:{},teenLastSeen:0,parentLastSeen:0,sharedAnswers:{},timerStarts:{},togetherUnlocked:{},childJoined:false,finalRiddlesSolved:false,levelsMode:12,niveau:"junior",bonusCompleted:Array(FRAGMENT_COUNT).fill(false),sprintAnswers:{},hintRequests:{},profileData:{parent:emptyProfile(),teen:emptyProfile()}};
 
 function normalizeCompleted(values){
@@ -451,7 +510,7 @@ function hintAskBlock(i){
  const req=((state.hintRequests||{})[i]||{})[myKey()];
  let html="";
  if(req&&req.text)html+=`<div class="hintbox"><strong>💡 Indice de ${esc(memberName(req.to))} :</strong> ${esc(req.text)}</div>`;
- else if(req)html+=`<div class="notice">🙋 Demande envoyée à <strong>${esc(memberName(req.to))}</strong>. Son indice s’affichera ici dès qu’il aura répondu.</div>`;
+ else if(req)html+=`<div class="notice">🙋 Demande ${syncProblem()?"en attente d’envoi (serveur indisponible) pour":"envoyée à"} <strong>${esc(memberName(req.to))}</strong>. Son indice s’affichera ici dès qu’il aura répondu.</div>`;
  html+=`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">🙋 ${req?"Demander un indice à quelqu’un d’autre":"Demander un indice à un joueur"}</summary><div class="field" style="margin-top:8px"><label for="hintAskTo">À qui ?</label><select id="hintAskTo"><option value="">Choisir…</option>${others.map(k=>`<option value="${esc(k)}">${esc(memberName(k))}</option>`).join("")}</select></div><button class="secondary" id="hintAskSend">Envoyer la demande</button></details>`;
  return html
 }
@@ -532,6 +591,7 @@ function sanitizeGame(x={}){
  game.bonusCompleted=normalizeBoolArrayN(x.bonusCompleted,FRAGMENT_COUNT);
  game.sprintAnswers={...(x.sprintAnswers||{})};
  game.hintRequests=mergeHintRequests(x.hintRequests,{});
+ game.finalV=Number(x.finalV)===2?2:0;
  game.activeRole=x.activeRole==="parent"?"parent":"teen";
  game.playMode=["solo","duo","groupe","equipe"].includes(x.playMode)?x.playMode:"duo";
  game.players=sanitizePlayers(x.players);
@@ -699,12 +759,24 @@ function mergeServerState(server){
  }
  return changed
 }
+// Avertissement visible quand les téléphones n'arrivent plus à se synchroniser (serveur indisponible, pas de réseau).
+let syncFailures=0;
+function syncProblem(){return syncFailures>=2}
+function setSyncStatus(ok){
+ const was=syncProblem();syncFailures=ok?0:syncFailures+1;
+ let bar=document.getElementById("syncWarning");
+ if(!bar){bar=document.createElement("div");bar.id="syncWarning";bar.setAttribute("role","status");bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#6b1f1f;color:#fff;padding:10px 14px;font-size:.85rem;line-height:1.4;text-align:center;box-shadow:0 -4px 16px rgba(0,0,0,.4)";document.body.appendChild(bar)}
+ bar.textContent=navigator.onLine===false?"⚠️ Pas de connexion internet : les autres téléphones ne reçoivent pas tes réponses. Tout sera envoyé dès que la connexion reviendra.":"⚠️ Synchronisation impossible pour le moment (serveur indisponible) : les autres téléphones ne reçoivent pas tes réponses ni tes demandes. Tout est gardé sur ce téléphone et sera envoyé automatiquement dès que possible. En attendant, parlez-vous de vive voix.";
+ bar.classList.toggle("hidden",!(state.created&&!isSolo()&&syncProblem()));
+ if(was!==syncProblem()&&state.created&&!mainGame.classList.contains("hidden")&&currentOpenLevel===null)renderMain()
+}
 async function pushToServer(){
  if(!state.room||isSolo())return;
  try{
   const res=await fetch(roomApiUrl(state.room),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(syncPayload())});
+  setSyncStatus(res.ok);
   if(res.ok)mergeServerState(await res.json())
- }catch(e){}
+ }catch(e){setSyncStatus(false)}
 }
 async function pullFromServer(room){
  try{
@@ -1092,13 +1164,13 @@ document.addEventListener("click",e=>{
   state.teen=mode==="groupe"||mode==="equipe"?"":teen;state.parentName=mode==="solo"||mode==="equipe"?"":parent;
   state.activeRole=mode==="groupe"?"parent":"teen";state.room=randomRoom();state.parentLastSeen=mode==="equipe"?0:Date.now();state.levelsMode=levelsMode;
   if(mode==="equipe"){state.myId=newMemberId();state.players[state.myId]={name:teen,joined:Date.now(),lastSeen:Date.now(),role:document.getElementById("teamRolePicker").dataset.selected,roleAt:Date.now()}}
-  state.niveau=document.getElementById("niveauPicker")?.dataset.selected||"junior";
+  state.niveau=document.getElementById("niveauPicker")?.dataset.selected||"junior";state.finalV=2;
   if(mode==="solo")state.childJoined=true;
   save();closeModal();showMain();if(mode!=="solo")openInviteChild()
  }
 });
 document.getElementById("joinBtn").onclick=showParent;document.getElementById("backHomeBtn").onclick=showHome;
-function coffretJoinLink(){return appLink("join="+encodeInvite({playMode:state.playMode,team:state.team,teen:state.teen,parentName:state.parentName,room:state.room,levelsMode:state.levelsMode,niveau:state.niveau}))}
+function coffretJoinLink(){return appLink("join="+encodeInvite({playMode:state.playMode,team:state.team,teen:state.teen,parentName:state.parentName,room:state.room,levelsMode:state.levelsMode,niveau:state.niveau,finalV:state.finalV}))}
 function openInviteChild(){
  if(isGroup()){
   const ps=groupPlayers();
@@ -1196,7 +1268,7 @@ function letterFoundAt(i){return fragmentComplete(i)||(i===LEVELS.length-1&&stat
 function renderFinalCode(){
  const done=LEVELS.reduce((n,_,i)=>n+(letterFoundAt(i)?1:0),0);
  document.getElementById("finalCodeCount").textContent="🔐 "+done+" élément"+(done>1?"s":"")+" découvert"+(done>1?"s":"")+" sur "+LEVELS.length+(done===LEVELS.length&&!state.completed[LEVELS.length-1]?" — ouvrez le dernier défi ensemble pour assembler le mot !":"");
- document.getElementById("finalCodeTiles").innerHTML=FINAL_CODE_LETTERS.map((ch,i)=>{const found=letterFoundAt(i);return `<div class="code-tile ${found?"found":""}">${found?esc(ch):"?"}</div>`}).join("")
+ document.getElementById("finalCodeTiles").innerHTML=finalLetters().map((ch,i)=>{const found=letterFoundAt(i);return `<div class="code-tile ${found?"found":""}">${found?esc(ch):"?"}</div>`}).join("")
 }
 function renderMain(){
  const schedule=scheduleFor(state.levelsMode);
@@ -1232,7 +1304,45 @@ function renderLevels(){
   grid.appendChild(btn)
  })
 }
+// Le message de fin découpé : message, verset, phrase.
+function finalRevealParts(){
+ const fset=finalSet();
+ let lesson=fset.lesson;
+ if(fset.legacy||fset.word===FINAL_CODE_WORD)lesson=isSolo()?"Jéhovah t’aime, et les personnes qui t’entourent sont un cadeau de sa part. Prends-en soin.":isGroup()?"Regardez les personnes autour de vous : chacune est un cadeau de Jéhovah. Prenez soin les uns des autres.":"Regardez la personne à côté de vous : c’est un cadeau de Jéhovah. Prenez soin l’un de l’autre.";
+ return {display:fset.display,ref:fset.ref,lesson}
+}
+// Clé dorée ornée (dessin vectoriel, pointe à gauche) et éclairs qui partent de la serrure.
+const CHEST_KEY_SVG=`<svg class="chest-key" viewBox="0 0 200 80" aria-hidden="true"><defs><linearGradient id="chestKeyGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#e4b43e"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs><g fill="url(#chestKeyGold)" stroke="#6b430a" stroke-width="1.5"><path d="M8 35h128v10H8z"/><path d="M14 45h9v17h-9zM29 45h7v11h-7zM42 45h5v7h-5z"/><rect x="128" y="30" width="14" height="20" rx="4"/><circle cx="162" cy="40" r="28"/></g><circle cx="162" cy="40" r="15" fill="#0b1a2a" stroke="#6b430a" stroke-width="1.5"/><g fill="none" stroke="#fff3b8" stroke-width="2" opacity=".85"><circle cx="162" cy="40" r="21.5"/><path d="M162 12v7M162 61v7M134 40h7M183 40h7"/></g><circle cx="162" cy="40" r="5" fill="#6ff4e8"/></svg>`;
+function chestBoltsSvg(){
+ // Éclairs irréguliers (pseudo-hasard fixe) avec quelques petites branches.
+ let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ const bolt=(x,y,ang,len,steps)=>{let d=`M${x.toFixed(1)} ${y.toFixed(1)}`,pts=[];
+  for(let k=1;k<=steps;k++){ang+=(rnd()-.5)*.9;const st=len/steps*(.6+rnd()*.8);x+=Math.cos(ang)*st;y+=Math.sin(ang)*st;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;pts.push([x,y,ang])}
+  return {d,pts}};
+ const main=[],small=[];
+ for(let n=0;n<9;n++){
+  const b=bolt(50,53,(n/9)*Math.PI*2+rnd()*.5,26+rnd()*14,7);main.push(`<path d="${b.d}"/>`);
+  const p=b.pts[2+Math.floor(rnd()*3)];if(p)small.push(`<path d="${bolt(p[0],p[1],p[2]+(rnd()>.5?.8:-.8),8+rnd()*6,4).d}"/>`)
+ }
+ return `<svg class="chest-bolts" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#d8fffa" stroke-linejoin="round" stroke-linecap="round"><g stroke-width=".7">${main.join("")}</g><g stroke-width=".4" opacity=".8">${small.join("")}</g></g></svg>`
+}
+// Ouverture du coffre final : la clé entre et tourne, éclairs, le coffre s'ouvre, puis le message apparaît lettre par lettre.
+// Un toucher passe directement à la fin.
+function playChestReveal(){
+ const p=finalRevealParts(),old=document.getElementById("chestOverlay");if(old)old.remove();
+ let k=1;
+ const msg=p.display.split(" ").map(w=>`<span class="w">${[...w].map(ch=>`<span class="l" style="--k:${k++}">${esc(ch)}</span>`).join("")}</span>`).join(" ");
+ const sparks=Array.from({length:18},(_,n)=>`<i style="--x:${(n*37)%100}%;--d:${(n%6)*.25}s;--s:${.8+(n%4)*.25}"></i>`).join("");
+ const o=document.createElement("div");o.className="chest-overlay";o.id="chestOverlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","Coffre ouvert : "+p.display);
+ o.innerHTML=`<div class="chest-stage"><div class="chest-glow"></div><img class="chest-img chest-closed" src="assets/coffre-ferme.webp" alt=""><img class="chest-img chest-open" src="assets/coffre-ouvert.webp" alt="">${chestBoltsSvg()}${CHEST_KEY_SVG}<div class="chest-sparks">${sparks}</div></div><div class="chest-text"><div class="chest-msg"><span class="l" style="--k:0">«</span> ${msg} <span class="l" style="--k:${k}">»</span></div><div class="chest-ref">${esc(p.ref)}</div><p class="chest-lesson">${esc(p.lesson)}</p><button class="primary" id="chestContinue">Continuer</button></div><div class="chest-skip">Touchez l’écran pour tout afficher</div>`;
+ document.body.appendChild(o);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("play")));
+ const timers=[setTimeout(()=>{playTone(1400,.04,.12);setTimeout(()=>playTone(950,.05,.12),70)},1650),setTimeout(()=>{playTone(180,.3,.06);playTone(240,.25,.05)},2000),setTimeout(()=>{playTone(523,.15,.12);setTimeout(()=>playTone(659,.15,.12),150);setTimeout(()=>playTone(784,.3,.12),300)},2600)];
+ o.addEventListener("click",e=>{if(e.target.id==="chestContinue"){timers.forEach(clearTimeout);o.remove();return}o.classList.add("done")})
+}
 function finalRevealMessage(){
+ const fs=finalSet();
+ if(!fs.legacy&&fs.word!==FINAL_CODE_WORD)return `« ${fs.display} » (${fs.ref}). ${fs.lesson}`;
  if(isSolo())return "« Dieu est amour » (1 Jean 4:8). Jéhovah t’aime, et les personnes qui t’entourent sont un cadeau de sa part. Prends-en soin.";
  if(isGroup())return "« Dieu est amour » (1 Jean 4:8). Regardez les personnes autour de vous : chacune est un cadeau de Jéhovah. Prenez soin les uns des autres.";
  return "« Dieu est amour » (1 Jean 4:8). Regardez la personne à côté de vous : c’est un cadeau de Jéhovah. Prenez soin l’un de l’autre."
@@ -1477,30 +1587,30 @@ function level10(){return togetherGate(9,`<p>Faites une sortie de 20 à 45 minut
 function level11(){return remoteLevel(10)}
 function riddlesRecapHtml(){
  return `<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Revoir les énigmes</summary>
- ${FINAL_QUESTIONS.map((fq,n)=>`<p${n===0?' style="margin-top:10px"':''}>${n+1}. ${esc(fq[0])}</p>${devAnswerHint(FINAL_META[n].answer)}`).join("")}
+ ${finalSet().riddles.map((r,n)=>`<p${n===0?' style="margin-top:10px"':''}>${n+1}. ${esc(r.q)}</p>${devAnswerHint(r.meta.answer)}`).join("")}
  </details>`
 }
 function level12(){
  if(state.completed[11]){
-  const tiles=FINAL_CODE_LETTERS.map(ch=>`<div class="code-tile found">${esc(ch)}</div>`).join("");
-  return `<div class="success"><strong>🔓 Le coffre est déjà ouvert !</strong></div>
+  const tiles=finalLetters().map(ch=>`<div class="code-tile found">${esc(ch)}</div>`).join("");
+  return `<img src="assets/coffre-ouvert.webp" alt="Coffre ouvert" style="display:block;margin:0 auto 12px;max-width:170px"><div class="success"><strong>🔓 Le coffre est déjà ouvert !</strong></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">${tiles}</div>
-  <p>« ${esc(FINAL_CODE_DISPLAY)} »</p>
+  <p>« ${esc(finalSet().display)} »</p>
   <p class="muted">${esc(finalRevealMessage())}</p>
-  ${isDevMode()?`<button class="secondary" id="devReplayLock" style="margin-top:10px">🛠️ Rejouer l’animation (mode dev)</button>`:""}
+  <button class="secondary" id="devReplayLock" style="margin-top:10px">✨ Revoir l’ouverture du coffre</button>
   ${riddlesRecapHtml()}`
  }
- const lockHeader=`<img src="assets/lock-closed.png" alt="Cadenas fermé" style="display:block;margin:0 auto 16px;max-width:130px">`;
+ const lockHeader=`<img src="assets/coffre-ferme.webp" alt="Coffre fermé" style="display:block;margin:0 auto 16px;max-width:170px"><img src="assets/coffre-ouvert.webp" alt="" style="display:none">`;
  if(!state.finalRiddlesSolved){
-  return `${lockHeader}<p>Résolvez ensemble les trois dernières énigmes : elles révèlent le dernier élément du code final et donnent accès à l’espace pour l’assembler.</p>
+  return `${lockHeader}<p>Résolvez ensemble ces trois énigmes : elles vous mettent sur la piste du message caché, révèlent le dernier élément du code final et donnent accès à l’espace pour l’assembler.</p>
   <div class="notice">Chaque joueur peut proposer une réponse. Une recherche commune reste autorisée après l’utilisation d’un indice.</div>
-  ${["finalOne","finalTwo","finalThree"].map((id,n)=>`<div class="field"><label for="${id}">${n+1}. ${esc(FINAL_QUESTIONS[n][0])}</label><input id="${id}" maxlength="${FINAL_QUESTIONS[n][2]}"${FINAL_QUESTIONS[n][1]?' inputmode="numeric"':''}></div>${devAnswerHint(FINAL_META[n].answer)}`).join("")}
+  ${finalSet().riddles.map((r,n)=>{const id=["finalOne","finalTwo","finalThree"][n];return `<div class="field"><label for="${id}">${n+1}. ${esc(r.q)}</label><input id="${id}" maxlength="${r.max}"${r.numeric?' inputmode="numeric"':''}></div>${devAnswerHint(r.meta.answer)}`}).join("")}
   <button class="primary" id="checkFinalRiddles">Vérifier</button>`
  }
- const tiles=FINAL_CODE_LETTERS.map((ch,p)=>{const found=letterFoundAt(p);return `<div class="code-tile ${found?"found":""}">${found?esc(ch):"?"}</div>`}).join("");
- return `${lockHeader}<p>Le dernier élément du code final est révélé ! Remettez les lettres dans le bon ordre, ensemble, pour trouver le message caché et ouvrir le coffre.</p>
+ const tiles=finalLetters().map((ch,p)=>{const found=letterFoundAt(p);return `<div class="code-tile ${found?"found":""}">${found?esc(ch):"?"}</div>`}).join("");
+ return `${lockHeader}<p>Le dernier élément du code final est révélé ! Remettez les lettres dans le bon ordre, ensemble, pour trouver le message caché et ouvrir le coffre. Une case peut contenir une ou deux lettres.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">${tiles}</div>
- <div class="field"><label for="finalWord">Le message complet (trois mots)</label><input id="finalWord" maxlength="24"></div>${devAnswerHint(FINAL_CODE_DISPLAY)}
+ <div class="field"><label for="finalWord">Le message complet (${finalSet().display.split(/\s+/).length} mots)</label><input id="finalWord" maxlength="40"></div>${devAnswerHint(finalSet().display)}
  <div class="offline"><strong>Finale ensemble :</strong> une fois le coffre ouvert, choisissez la dernière récompense et fixez sa date.</div>
  <button class="primary" id="validateLevel">Ouvrir le coffre</button>
  ${riddlesRecapHtml()}`
@@ -1573,7 +1683,7 @@ function bindLevel(i,isParentView){
    const to=document.getElementById("hintAskTo").value;
    if(!to){feedback("Choisis à qui demander.","error");return}
    state.hintRequests=state.hintRequests||{};state.hintRequests[i]={...(state.hintRequests[i]||{}),[myKey()]:{to,at:Date.now(),text:"",answeredAt:0}};
-   save();openLevel(i);feedback("Demande envoyée à "+memberName(to)+".")
+   save();openLevel(i);feedback(syncProblem()?"Demande enregistrée, mais le serveur ne répond pas : "+memberName(to)+" la recevra dès que la synchronisation reviendra. En attendant, demande-lui de vive voix.":"Demande envoyée à "+memberName(to)+".",syncProblem()?"error":"success")
   };
   if(isParentView){
    const m=PARENT_META[i+1];
@@ -1601,7 +1711,7 @@ function bindLevel(i,isParentView){
   const fieldIds=["finalOne","finalTwo","finalThree"];
   let allOk=true;
   fieldIds.forEach((id,index)=>{
-   const el=document.getElementById(id),ok=matchesAnswer(FINAL_META[index],el.value);
+   const el=document.getElementById(id),ok=matchesAnswer(finalSet().riddles[index].meta,el.value);
    el.style.borderColor=ok?"":"var(--danger)";
    if(!ok)allOk=false
   });
@@ -1611,7 +1721,7 @@ function bindLevel(i,isParentView){
  const start=document.getElementById("startTimer");
  if(start){const minutes=i===1?5:i===3?7:i===5?10:15;renderTimerUI(i,minutes);start.onclick=()=>{unlockAudio();startTimer(i,minutes)}}
  const devReplayLock=document.getElementById("devReplayLock");
- if(devReplayLock)devReplayLock.onclick=()=>playLockOpenAnimation(finalRevealMessage());
+ if(devReplayLock)devReplayLock.onclick=()=>playChestReveal();
  const validateBtn=document.getElementById("validateLevel");
  if(validateBtn)validateBtn.onclick=()=>{
   if(LEVELS[i].mode==="remote"){
@@ -1623,9 +1733,9 @@ function bindLevel(i,isParentView){
   if(i===5&&!document.getElementById("bridgeResult").value){feedback("Sélectionnez le résultat de la maison.","error");return}
   if(i===9&&!document.getElementById("miniTrip").value.trim()){feedback("Indiquez ce qui vous a émerveillés.","error");return}
   if(i===11){
-   const val=normalize(document.getElementById("finalWord").value).replace(/\s+/g,"");
-   if(val!==FINAL_CODE_WORD){feedback("Ce n’est pas encore le bon message, réessayez ensemble.","error");return}
-   completeLevel(i);playLockOpenAnimation(finalRevealMessage());return
+   const val=lettersOnly(document.getElementById("finalWord").value);
+   if(val!==finalSet().word){feedback("Ce n’est pas encore le bon message, réessayez ensemble.","error");return}
+   completeLevel(i);playChestReveal();return
   }
   completeLevel(i)
  }
