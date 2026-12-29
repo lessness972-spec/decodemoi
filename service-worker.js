@@ -1,4 +1,4 @@
-const CACHE_NAME = "decodemoi-v6";
+const CACHE_NAME = "decodemoi-v7";
 const SHELL_ASSETS = ["index.html", "scenarios.js", "recits.js", "bible.js", "manifest.json", "assets/icone-decodemoi.png", "assets/dee-monogram.png"];
 
 self.addEventListener("install", (event) => {

@@ -329,3 +329,41 @@ const QCM_COFFRE = {
  "MONTAGNE":"mer|plaine|ville", "MENT":"chante|prie|aide", "2":"1|5|10", "DONNER":"prendre|garder|vendre", "CONFIANCE":"peur|attention|silence",
  "PROCHAIN":"cousin|voisin de table|ennemi", "PAROLE":"Loi|lumière|vie"
 };
+
+// Messages du coffre pour les parcours de 24 et 36 défis : une lettre par défi.
+// (Pour 12 défis, les messages de 12 lettres déjà présents dans le jeu sont utilisés.)
+function enigmeCoffre(q,ok,f,numeric){const l=ok.split("|");return{q,numeric:!!numeric,max:40,meta:{ok:l,answer:l[0],f:f.split("|")}}}
+const MESSAGES_LONGS = [
+ {word:"AIMEZVOUSLESUNSLESAUTRES",display:"AIMEZ-VOUS LES UNS LES AUTRES",ref:"Jean 13:34",lesson:"",riddles:[
+  enigmeCoffre("Selon Jean 13:35, à quoi reconnaîtra-t-on les disciples de Jésus ? À l’… qu’ils ont entre eux.","amour","joie|paix|foi"),
+  enigmeCoffre("Combien de commandements Jésus a-t-il appelés les plus grands (Matthieu 22:37-39) ?","2|deux","1|3|10",true),
+  enigmeCoffre("Quel apôtre a écrit « Dieu est amour » (1 Jean 4:8) ?","Jean","Pierre|Paul|Jacques")]},
+ {word:"JEHOVAHTONDIEUESTAVECTOI",display:"JÉHOVAH TON DIEU EST AVEC TOI",ref:"Josué 1:9",lesson:"",riddles:[
+  enigmeCoffre("À qui Jéhovah a-t-il dit ces paroles, après la mort de Moïse ?","Josué","Caleb|Aaron|Gédéon"),
+  enigmeCoffre("Complétez Josué 1:9 : « Sois courageux et … »","fort","sage|patient|calme"),
+  enigmeCoffre("Quel est le nom de Dieu (Psaume 83:18) ?","Jéhovah","Baal|Dagon|Moïse")]},
+ {word:"LEROYAUMEDEDIEUESTPROCHE",display:"LE ROYAUME DE DIEU EST PROCHE",ref:"Luc 21:31",lesson:"",riddles:[
+  enigmeCoffre("Complétez Matthieu 6:10 : « Que ton … vienne. »","Royaume","temple|peuple|chemin"),
+  enigmeCoffre("Qui Jéhovah a-t-il choisi pour être le Roi de son Royaume ?","Jésus","Moïse|David|Salomon"),
+  enigmeCoffre("Quel est le contraire de « loin » ?","proche","grand|haut|lent")]},
+ {word:"VOUSETESLALUMIEREDUMONDE",display:"VOUS ÊTES LA LUMIÈRE DU MONDE",ref:"Matthieu 5:14",lesson:"",riddles:[
+  enigmeCoffre("Dieu dit : « Qu’il y ait de la … » (Genèse 1:3).","lumière","pluie|vie|terre"),
+  enigmeCoffre("Selon Matthieu 5:15, sous quoi ne met-on pas une lampe ?","panier|un panier|boisseau","lit|seau|bol"),
+  enigmeCoffre("Qui a dit « Je suis la lumière du monde » (Jean 8:12) ?","Jésus","Moïse|Paul|Jean")]},
+ {word:"NAIEPASPEURJESUISAVECTOI",display:"N’AIE PAS PEUR, JE SUIS AVEC TOI",ref:"d’après Isaïe 41:10",lesson:"",riddles:[
+  enigmeCoffre("Quel prophète a écrit le livre qui contient ces paroles ?","Isaïe","Jérémie|Daniel|Jonas"),
+  enigmeCoffre("Quel sentiment Jéhovah nous aide à surmonter dans ce verset ?","peur|la peur","joie|faim|colère"),
+  enigmeCoffre("Quel apôtre a marché sur l’eau, puis a eu peur ?","Pierre","Jean|André|Thomas")]},
+ {word:"HEUREUXCEUXQUIONTFAIMETSOIFDEJUSTICE",display:"HEUREUX CEUX QUI ONT FAIM ET SOIF DE JUSTICE",ref:"Matthieu 5:6",lesson:"",riddles:[
+  enigmeCoffre("Par quel mot commence chaque béatitude du Sermon sur la montagne ?","Heureux","Bénis|Malheur|Sages"),
+  enigmeCoffre("Complétez Jean 4:34 : « Ma nourriture, c’est de faire la … de celui qui m’a envoyé »","volonté","loi|paix|joie"),
+  enigmeCoffre("Combien de jours Jésus a-t-il jeûné dans le désert ?","40|quarante","7|3|12",true)]},
+ {word:"QUEVOTRELUMIEREBRILLEDEVANTLESHOMMES",display:"QUE VOTRE LUMIÈRE BRILLE DEVANT LES HOMMES",ref:"d’après Matthieu 5:16",lesson:"",riddles:[
+  enigmeCoffre("Complétez Matthieu 5:14 : « Vous êtes la … du monde. »","lumière","force|joie|voix"),
+  enigmeCoffre("Où Jésus a-t-il prononcé ces paroles ? Sur la…","montagne","mer|plaine|route"),
+  enigmeCoffre("Selon Psaume 119:105, la parole de Dieu est une … pour mon pied.","lampe","route|force|porte")]},
+ {word:"DONCNEVOUSINQUIETEZJAMAISDULENDEMAIN",display:"DONC, NE VOUS INQUIÉTEZ JAMAIS DU LENDEMAIN",ref:"Matthieu 6:34",lesson:"",riddles:[
+  enigmeCoffre("Selon Matthieu 6:26, qui nourrit les oiseaux du ciel ?","votre Père|Dieu|Jéhovah|Père|notre Père","les hommes|les anges|personne"),
+  enigmeCoffre("Quelles fleurs des champs Jésus a-t-il données en exemple (Matthieu 6:28) ?","lis|les lis","roses|tulipes|marguerites"),
+  enigmeCoffre("Selon Matthieu 6:33, que faut-il continuer à chercher d’abord ? Le…","Royaume","temple|repos|trésor")]}
+];
