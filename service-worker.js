@@ -1,5 +1,5 @@
-const CACHE_NAME = "decodemoi-v5";
-const SHELL_ASSETS = ["index.html", "manifest.json", "assets/icone-decodemoi.png", "assets/dee-monogram.png"];
+const CACHE_NAME = "decodemoi-v6";
+const SHELL_ASSETS = ["index.html", "scenarios.js", "recits.js", "bible.js", "manifest.json", "assets/icone-decodemoi.png", "assets/dee-monogram.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -27,7 +27,8 @@ self.addEventListener("notificationclick", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.pathname.startsWith("/api/")) return;
+  // Les fichiers d’autres sites (audio jw.org) ne passent pas par le cache.
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   const isDocument = event.request.mode === "navigate" || event.request.destination === "document" || url.pathname.endsWith(".html") || url.pathname === "/";
   event.respondWith(
     fetch(event.request, isDocument ? { cache: "no-store" } : undefined)
